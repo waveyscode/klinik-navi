@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>Klinik-Navi</title>
-<meta name="claude:search" content="Eine Schnellwahl-Liste für Krankenhäuser: ein Tipp auf eine Klinik öffnet die Route in Google Maps oder Apple Karten. Große, kontrastreiche Buttons, schlichte Kopfzeile mit rot-gelben diagonalen Warnstreifen wie an einem Rettungswagen, mit Suche, Favoriten, Hell-/Dunkelmodus-Schalter und einem Bearbeiten-Modus für eigene Ziele und Notaufnahme-Zufahrten. Ein zweiter Reiter zeigt aktuelle Autobahn-Baustellen, Sperrungen und Warnungen in der Umgebung. Ähnlich einer Kurzwahl oder einem Navi-Favoritenmenü.">
+<meta name="claude:search" content="Eine Schnellwahl-Liste für Krankenhäuser: ein Tipp auf eine Klinik öffnet die Route in Google Maps oder Apple Karten. Große, kontrastreiche Buttons, schlichte Kopfzeile mit rot-gelben diagonalen Warnstreifen wie an einem Rettungswagen, mit Suche, Favoriten, Hell-/Dunkelmodus-Schalter und einem Bearbeiten-Modus für eigene Ziele und Notaufnahme-Zufahrten. Jede Klinik zeigt Fahrstrecke und Fahrzeit vom eigenen Standort. Ein zweiter Reiter zeigt aktuelle Baustellen, Sperrungen und Verkehrsmeldungen in der Stadt und auf den Autobahnen. Ähnlich einer Kurzwahl oder einem Navi-Favoritenmenü.">
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="apple-touch-icon" href="apple-touch-icon.png">
 <link rel="icon" href="icon-192.png">
@@ -59,6 +59,7 @@ main{padding:16px max(16px,4vw) 40px;max-width:1240px;margin:0 auto}
 .nm{font:700 24px/1.1 "Barlow Condensed",sans-serif;display:block}
 .ad{color:var(--dim);font-size:15px;display:block;margin-top:2px}
 .nt{display:inline-block;margin-top:6px;font-size:13px;font-weight:600;padding:2px 8px;border-radius:6px;background:color-mix(in srgb,var(--red) 14%,transparent);color:var(--redk)}
+.dist{display:flex;align-items:center;gap:6px;margin-top:6px;font-size:15px;font-weight:700;color:var(--ink)}.dist svg{color:var(--redk);flex:none}.dist.old{color:var(--dim)}
 .zna{display:inline-block;margin-top:6px;margin-left:4px;font-size:13px;font-weight:600;padding:2px 8px;border-radius:6px;border:1px solid var(--line);color:var(--dim)}
 .side{display:flex;flex-direction:column;border-left:2px solid var(--line)}
 .side button{flex:1;width:56px;border:0;background:transparent;color:var(--dim);cursor:pointer;display:grid;place-items:center}
@@ -113,6 +114,10 @@ body{padding-bottom:calc(80px + env(safe-area-inset-bottom,0px))}
 .tc .ds{margin:4px 0 8px;font-size:14px;color:var(--dim);white-space:pre-line}
 .tc a{color:var(--redk);font-weight:600}
 .vmsg{max-width:720px;margin:0 auto;padding:28px;text-align:center;color:var(--dim);border:2px dashed var(--line);border-radius:16px}
+.vseg{max-width:720px;margin:0 auto 12px}.vseg button{flex:1}
+#vQbox{max-width:720px;margin:0 auto 10px}
+.t-hb .bd{background:color-mix(in srgb,var(--ink) 12%,transparent);color:var(--ink)}
+.tc .lk{display:flex;gap:18px;flex-wrap:wrap;margin-top:8px;font-size:15px}.tc .lk a{text-decoration:none;min-height:32px;display:inline-flex;align-items:center}
 .vsrc{max-width:720px;margin:18px auto 0;text-align:center;color:var(--dim);font-size:13px}
 @media(prefers-reduced-motion:reduce){.toast,.ib{transition:none}.ib.spin svg{animation:none}}
 </style>
@@ -143,7 +148,7 @@ body{padding-bottom:calc(80px + env(safe-area-inset-bottom,0px))}
   <div id="list" class="list"></div>
   <div class="foot">
     Startliste: Bremer Kliniken mit Hausadresse, bitte im Dienst prüfen. Für die Liegendanfahrt im Bearbeiten-Modus Koordinaten der Notaufnahme eintragen (in Google Maps lange auf die Einfahrt tippen, Zahlen kopieren).
-    Daten bleiben nur auf diesem Gerät.
+    Daten bleiben nur auf diesem Gerät. Für Fahrstrecke und Fahrzeit wird dein Standort an den Routing-Dienst OSRM (router.project-osrm.org) geschickt. Die Zeiten sind grob: ohne Verkehrslage und ohne Sonderrechte.
     <details>
       <summary>Liste sichern oder übertragen</summary>
       <textarea id="json" spellcheck="false" aria-label="Klinikliste als Text"></textarea>
@@ -160,9 +165,11 @@ body{padding-bottom:calc(80px + env(safe-area-inset-bottom,0px))}
     <div><h2>Verkehr rund um Bremen</h2><p id="vStand">Noch nicht geladen</p></div>
     <button id="vRef" class="ib" aria-label="Meldungen aktualisieren" title="Aktualisieren"><svg width="22" height="22" viewBox="0 0 24 24" aria-hidden="true"><path d="M20 12a8 8 0 1 1-2.34-5.66M20 4v5h-5" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></svg></button>
   </div>
+  <div class="seg vseg" id="vSeg" role="group" aria-label="Bereich"><button data-s="hb" aria-pressed="true">Stadt Bremen</button><button data-s="bab" aria-pressed="false">Autobahn</button></div>
+  <label class="sbox" id="vQbox"><svg width="20" height="20" viewBox="0 0 24 24" aria-hidden="true"><circle cx="10.5" cy="10.5" r="6.5" fill="none" stroke="currentColor" stroke-width="2.2"/><path d="m15.5 15.5 5 5" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"/></svg><input id="vQ" class="search" type="search" placeholder="Straße suchen" aria-label="Straße suchen" autocomplete="off"></label>
   <div id="vChips" class="chips" role="group" aria-label="Meldungen filtern"></div>
   <div id="vList" class="vlist"></div>
-  <p class="vsrc">Quelle: Autobahn GmbH des Bundes (verkehr.autobahn.de). Autobahnen A1, A27, A28, A270 und A281 im Umkreis von 30 km um Bremen. Stadtstraßen sind noch nicht dabei.</p>
+  <p class="vsrc" id="vSrc"></p>
 </section>
 </main>
 <nav class="tabs" aria-label="Bereiche">
@@ -214,6 +221,35 @@ const dest=h=>geoOk(h.geo)?h.geo.replace(/\s/g,""):h.addr||h.name;
 const IOS=/iPhone|iPad|iPod/.test(navigator.userAgent)||(navigator.platform==="MacIntel"&&navigator.maxTouchPoints>1);
 const web=h=>{const d=encodeURIComponent(dest(h));return st.app==="apple"?"https://maps.apple.com/?daddr="+d+"&dirflg=d":"https://www.google.com/maps/dir/?api=1&destination="+d+"&travelmode=driving&dir_action=navigate"};
 const url=h=>{const d=encodeURIComponent(dest(h));if(!IOS)return web(h);return st.app==="apple"?"maps://?daddr="+d+"&dirflg=d":"comgooglemaps://?daddr="+d+"&directionsmode=driving"};
+const POS={mitte:[53.074569,8.840024],ldw:[53.035798,8.818737],ost:[53.064025,8.93348],nord:[53.183475,8.594276],rkk:[53.069169,8.802627],diako:[53.125885,8.745386],sjs:[53.082715,8.836541],roland:[53.056363,8.824065]};
+const GK="klinikNavi.gc";let GC={};try{GC=JSON.parse(localStorage.getItem(GK))||{}}catch(e){}
+let me=null,meT=0,RT={},rtT=0,rtBusy=false;
+const coordsOf=h=>{if(geoOk(h.geo)){const [a,b]=h.geo.split(",").map(Number);return[a,b]}const s0=START.find(x=>x.id===h.id);if(s0&&s0.addr===h.addr&&POS[h.id])return POS[h.id];return GC[h.addr]||null};
+async function geocodeMissing(){
+  for(const h of st.list){if(coordsOf(h)||!h.addr||GC[h.addr]===0)continue;
+    try{const r=await fetch("https://nominatim.openstreetmap.org/search?format=jsonv2&limit=1&countrycodes=de&q="+encodeURIComponent(h.addr));const j=await r.json();GC[h.addr]=j[0]?[+j[0].lat,+j[0].lon]:0}catch(e){break}
+    try{localStorage.setItem(GK,JSON.stringify(GC))}catch(e){}
+    await new Promise(r=>setTimeout(r,1100))}
+}
+async function route(){
+  if(!me||rtBusy)return;rtBusy=true;
+  await geocodeMissing();
+  const hs=st.list.map(h=>[h,coordsOf(h)]).filter(x=>Array.isArray(x[1]));
+  if(hs.length){try{
+    const c=[me,...hs.map(x=>x[1])].map(p=>p[1].toFixed(6)+","+p[0].toFixed(6)).join(";");
+    const r=await fetch("https://router.project-osrm.org/table/v1/driving/"+c+"?sources=0&annotations=duration,distance");
+    const j=await r.json();if(j.code!=="Ok")throw 0;
+    const n={};hs.forEach(([h],i)=>{const d=j.distances[0][i+1],t=j.durations[0][i+1];if(d!=null&&t!=null)n[h.id]={km:d/1000,min:t/60}});RT=n;rtT=Date.now();
+  }catch(e){}}
+  rtBusy=false;render();
+}
+function locate(force){
+  if(!("geolocation" in navigator)||document.hidden)return;
+  if(!force&&Date.now()-meT<60000)return;meT=Date.now();
+  navigator.geolocation.getCurrentPosition(p=>{me=[p.coords.latitude,p.coords.longitude];route()},()=>{},{enableHighAccuracy:false,maximumAge:60000,timeout:15000});
+}
+const fmtKm=k=>(k<10?k.toFixed(1).replace(".",","):Math.round(k))+" km",fmtMin=m=>m<60?Math.max(1,Math.round(m))+" Min":Math.floor(m/60)+" Std "+Math.round(m%60)+" Min";
+const icCar='<svg width="18" height="18" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 11l1.6-4.4A2 2 0 0 1 8.5 5.3h7a2 2 0 0 1 1.9 1.3L19 11m-14 0h14a1 1 0 0 1 1 1v4h-2v2h-3v-2H9v2H6v-2H4v-4a1 1 0 0 1 1-1zm2 3h2m6 0h2" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>';
 const icCross='<svg width="26" height="26" viewBox="0 0 26 26" aria-hidden="true"><path d="M10 2h6v8h8v6h-8v8h-6v-8H2v-6h8z" fill="#fff"/></svg>';
 const icStar='<svg width="26" height="26" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2.8l2.8 5.9 6.4.8-4.7 4.4 1.2 6.4L12 17.2l-5.7 3.1 1.2-6.4L2.8 9.5l6.4-.8z" fill="currentColor"/></svg>';
 const icPen='<svg width="24" height="24" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 17.5V20h2.5L17.8 8.7l-2.5-2.5zM20 6.5 17.5 4l-1.6 1.6 2.5 2.5z" fill="currentColor"/></svg>';
@@ -226,7 +262,7 @@ function render(){
   $("list").innerHTML=l.length?l.map(h=>{const f=st.fav.includes(h.id);return `<div class="item">
     <a class="go" href="${esc(url(h))}"${IOS?"":' target="_blank" rel="noopener"'} data-web="${esc(web(h))}" data-id="${esc(h.id)}">
       <span class="cross">${icCross}</span>
-      <span><span class="nm">${esc(h.name)}</span><span class="ad">${esc(h.addr||"Keine Adresse")}</span>${h.note?`<span class="nt">${esc(h.note)}</span>`:""}${geoOk(h.geo)?`<span class="zna">Zufahrt NA hinterlegt</span>`:""}</span>
+      <span><span class="nm">${esc(h.name)}</span><span class="ad">${esc(h.addr||"Keine Adresse")}</span>${h.note?`<span class="nt">${esc(h.note)}</span>`:""}${geoOk(h.geo)?`<span class="zna">Zufahrt NA hinterlegt</span>`:""}${RT[h.id]?`<span class="dist${Date.now()-rtT>600000?" old":""}">${icCar}${fmtKm(RT[h.id].km)} · ca. ${fmtMin(RT[h.id].min)}</span>`:""}</span>
     </a>
     <div class="side">${editing?`<button class="ed" data-id="${esc(h.id)}" aria-label="${esc(h.name)} bearbeiten">${icPen}</button>`:`<button class="star" data-id="${esc(h.id)}" aria-pressed="${f}" aria-label="${esc(h.name)} als Favorit">${icStar}</button>`}</div>
   </div>`}).join(""):`<div class="empty">${favOnly?"Noch keine Favoriten. Tippe auf den Stern neben einer Klinik.":"Keine Klinik gefunden."}</div>`;
@@ -278,47 +314,73 @@ if(th!=="dark"&&th!=="light")th=document.documentElement.dataset.theme||(matchMe
 setTheme(th,false);
 $("thm").onclick=()=>setTheme(document.documentElement.dataset.theme==="dark"?"light":"dark",true);
 const ROADS=["A1","A27","A28","A270","A281"],SV={closure:"Sperrung",roadworks:"Baustelle",warning:"Warnung"},HB=[53.0758,8.8072];
-let vData=null,vErr=false,vLoad=false,vTime=0,vF="all";
+const HT={vollsperrung:["closure","Vollsperrung"],fahrbahnverengung:["roadworks","Verengung"],einbahnstrasse:["roadworks","Einbahnstraße"],baustelle:["roadworks","Baustelle"],meldung:["roadworks","Baustelle"]};
+const SRC={hb:"Quelle: Verkehrsmanagementzentrale Bremen (vmz.bremen.de). Baustellen, Verkehrsmeldungen und Ampelausfälle im Stadtgebiet. Autobahnen siehe „Autobahn“.",bab:"Quelle: Autobahn GmbH des Bundes (verkehr.autobahn.de). A1, A27, A28, A270 und A281 im Umkreis von 30 km um Bremen."};
+const CH={hb:[["all","Alle"],["closure","Sperrungen"],["roadworks","Baustellen"],["warning","Meldungen"]],bab:[["all","Alle"],["closure","Sperrungen"],["roadworks","Baustellen"],["warning","Warnungen"]]};
+const V={hb:{data:null,err:false,load:false,time:0},bab:{data:null,err:false,load:false,time:0}};
+let vS="hb",vF="all",vQ="";
 const km=(a,b)=>{const r=Math.PI/180,dp=(b[0]-a[0])*r,dl=(b[1]-a[1])*r,x=Math.sin(dp/2)**2+Math.cos(a[0]*r)*Math.cos(b[0]*r)*Math.sin(dl/2)**2;return 12742*Math.asin(Math.sqrt(x))};
 const when=d=>{const b=d.find(l=>l.startsWith("Beginn:")),e=d.find(l=>l.startsWith("Ende:"));if(b)return b.replace("Beginn: ","ab ")+(e?" · "+e.replace("Ende: ","bis "):"");const i=d.findIndex(l=>/gültig|Zeitraum/.test(l));return i>=0?(d[i+1]||""):""};
-async function loadV(){
-  if(vLoad)return;vLoad=true;$("vRef").classList.add("spin");renderV();
+const txt=h=>{const e=document.createElement("div");e.innerHTML=String(h||"").replace(/<br\s*\/?>/gi,"\n");return e.textContent.trim()};
+const pt=g=>{if(!g)return null;if(g.type==="Point")return g.coordinates;if(g.type==="GeometryCollection"){for(const x of g.geometries){const p=pt(x);if(p)return p}}if(g.type==="LineString")return g.coordinates[0];return null};
+async function fetchBab(){
   const jobs=[];for(const r of ROADS)for(const s of Object.keys(SV))jobs.push(fetch("https://verkehr.autobahn.de/o/autobahn/"+r+"/services/"+s).then(x=>x.ok?x.json():Promise.reject()).then(j=>(j[s]||[]).map(it=>({...it,_t:s,_r:r}))).catch(()=>null));
-  const res=await Promise.all(jobs);
-  if(res.every(x=>x===null)){vErr=true}else{
-    const seen=new Set();vErr=false;vTime=Date.now();
-    vData=res.flat().filter(x=>x&&x.coordinate).map(x=>({...x,_km:km(HB,[+x.coordinate.lat,+x.coordinate.long])})).filter(x=>x._km<=30&&!seen.has(x.identifier)&&seen.add(x.identifier));
-    const o={closure:0,warning:1,roadworks:2};vData.sort((a,b)=>(a.future-b.future)||(o[a._t]-o[b._t])||(a._km-b._km));
-  }
-  vLoad=false;$("vRef").classList.remove("spin");renderV();
+  const res=await Promise.all(jobs);if(res.every(x=>x===null))return null;
+  const seen=new Set();
+  const out=res.flat().filter(x=>x&&x.coordinate).map(x=>{const d=(x.description||[]).map(String),la=+x.coordinate.lat,lo=+x.coordinate.long;return{id:x.identifier,t:x._t,bd:SV[x._t],rd:x._r,fut:!!x.future,km:km(HB,[la,lo]),ti:String(x.title||"").replace(/^A\d+\s*\|\s*/,""),sub:String(x.subtitle||"").trim(),w:when(d),ds:d.join("\n").trim(),g:la+","+lo}}).filter(x=>x.km<=30&&!seen.has(x.id)&&seen.add(x.id));
+  const o={closure:0,warning:1,roadworks:2};out.sort((a,b)=>(a.fut-b.fut)||(o[a.t]-o[b.t])||(a.km-b.km));return out;
+}
+async function fetchHb(){
+  const get=n=>fetch("https://vmz.bremen.de/geojson/"+n+".geojson").then(x=>x.ok?x.json():Promise.reject()).then(j=>j.features||[]).catch(()=>null);
+  const [cw,tm,tl]=await Promise.all([get("construction-work"),get("traffic-messages-bremen-umzu"),get("traffic-light-failures")]);
+  if(!cw&&!tm&&!tl)return null;
+  const now=Date.now(),out=[],ll=f=>{const p=pt(f.geometry);return p?p[1]+","+p[0]:""};
+  for(const f of tl||[]){const p=f.properties||{};out.push({id:f.id,t:"warning",bd:"Ampelausfall",ti:txt(p.name||p.tooltip),sub:"",w:txt(p.listInformation),ds:txt(p.description),g:ll(f),o:0})}
+  for(const f of tm||[]){const p=f.properties||{},ln=String(p.listName||"").split("\n").map(s=>s.trim()).filter(Boolean);if(/^A\s?\d/.test(ln[0]||""))continue;out.push({id:f.id,t:"warning",bd:"Meldung",ti:ln.length>1?ln.slice(0,2).join(" · "):txt(p.name),sub:"",w:ln.slice(2).join(" "),ds:ln.slice(2).join(" ").length>100?ln.slice(2).join(" "):"",g:ll(f),o:1})}
+  for(const f of cw||[]){const p=f.properties||{},n=String(p.name||"");if(/^A\s?\d/.test(n))continue;const m=HT[p.mapsightIconId]||HT.baustelle,st=f.when&&Date.parse(f.when.start);out.push({id:f.id,t:m[0],bd:m[1],ti:n,sub:"",w:String(p.listInformation||"").replace(" - "," – "),ds:"",g:ll(f),fut:st>now,url:p.permanentLink,o:m[0]==="closure"?2:3})}
+  out.sort((a,b)=>(a.o-b.o)||((a.fut||0)-(b.fut||0))||a.ti.localeCompare(b.ti,"de"));return out;
+}
+async function loadV(){
+  const s=vS,v=V[s];if(v.load)return;v.load=true;$("vRef").classList.add("spin");renderV();
+  const r=await (s==="hb"?fetchHb():fetchBab());
+  if(r){v.data=r;v.err=false;v.time=Date.now()}else v.err=true;
+  v.load=false;if(vS===s)$("vRef").classList.remove("spin");renderV();
 }
 function renderV(){
-  const st2=$("vStand");
-  if(vLoad&&!vData){st2.textContent="Lade Meldungen …";$("vList").innerHTML='<div class="vmsg">Meldungen werden geladen …</div>';return}
-  if(vErr&&!vData){st2.textContent="Keine Verbindung";$("vList").innerHTML='<div class="vmsg">Meldungen konnten nicht geladen werden. Prüfe die Internetverbindung und tippe auf Aktualisieren.</div>';$("vChips").innerHTML="";return}
-  if(!vData)return;
-  const t=new Date(vTime);st2.textContent=(vErr?"Aktualisieren fehlgeschlagen · ":"")+"Stand "+t.toLocaleTimeString("de-DE",{hour:"2-digit",minute:"2-digit"})+" Uhr · "+vData.length+" Meldungen";
-  const n=k=>vData.filter(x=>x._t===k).length;
-  $("vChips").innerHTML=[["all","Alle",vData.length],["closure","Sperrungen",n("closure")],["roadworks","Baustellen",n("roadworks")],["warning","Warnungen",n("warning")]].map(([k,l,c])=>`<button data-f="${k}" aria-pressed="${vF===k}">${l}<b>${c}</b></button>`).join("");
-  const l=vData.filter(x=>vF==="all"||x._t===vF);
-  $("vList").innerHTML=l.length?l.map(x=>{const d=(x.description||[]).map(String),w=when(d),ti=String(x.title||"").replace(/^A\d+\s*\|\s*/,""),g=x.coordinate.lat+","+x.coordinate.long;return `<article class="tc t-${x._t}">
-    <div class="tb"><span class="bd">${SV[x._t]}</span><span class="rd">${esc(x._r)}</span>${x.future?'<span class="fut">geplant</span>':""}<span class="km">${Math.round(x._km)} km</span></div>
-    <h3>${esc(ti)}</h3>${x.subtitle?`<p class="dir">${esc(String(x.subtitle).trim())}</p>`:""}${w?`<p class="when">${esc(w)}</p>`:""}
-    <details><summary>Details</summary><p class="ds">${esc(d.join("\n").trim())}</p><a href="https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(g)}" target="_blank" rel="noopener">In Karte zeigen</a></details>
-  </article>`}).join(""):'<div class="vmsg">Keine Meldungen in dieser Kategorie.</div>';
+  const v=V[vS],st2=$("vStand");
+  document.querySelectorAll("#vSeg button").forEach(b=>b.setAttribute("aria-pressed",b.dataset.s===vS));
+  $("vQbox").hidden=vS!=="hb";$("vSrc").textContent=SRC[vS];$("vRef").classList.toggle("spin",v.load);
+  if(v.load&&!v.data){st2.textContent="Lade Meldungen …";$("vChips").innerHTML="";$("vList").innerHTML='<div class="vmsg">Meldungen werden geladen …</div>';return}
+  if(v.err&&!v.data){st2.textContent="Keine Verbindung";$("vList").innerHTML='<div class="vmsg">Meldungen konnten nicht geladen werden. Prüfe die Internetverbindung und tippe auf Aktualisieren.</div>';$("vChips").innerHTML="";return}
+  if(!v.data)return;
+  const D=v.data,t=new Date(v.time);st2.textContent=(v.err?"Aktualisieren fehlgeschlagen · ":"")+"Stand "+t.toLocaleTimeString("de-DE",{hour:"2-digit",minute:"2-digit"})+" Uhr · "+D.length+" Meldungen";
+  const q=vS==="hb"?vQ.trim().toLowerCase():"",base=q?D.filter(x=>(x.ti+" "+x.w).toLowerCase().includes(q)):D;
+  const n=k=>k==="all"?base.length:base.filter(x=>x.t===k).length;
+  $("vChips").innerHTML=CH[vS].map(([k,l])=>`<button data-f="${k}" aria-pressed="${vF===k}">${l}<b>${n(k)}</b></button>`).join("");
+  const l=base.filter(x=>vF==="all"||x.t===vF);
+  $("vList").innerHTML=l.length?l.slice(0,150).map(x=>`<article class="tc t-${x.t}">
+    <div class="tb"><span class="bd">${esc(x.bd)}</span>${x.rd?`<span class="rd">${esc(x.rd)}</span>`:""}${x.fut?'<span class="fut">geplant</span>':""}${x.km!=null?`<span class="km">${Math.round(x.km)} km</span>`:""}</div>
+    <h3>${esc(x.ti)}</h3>${x.sub?`<p class="dir">${esc(x.sub)}</p>`:""}${x.w?`<p class="when">${esc(x.w)}</p>`:""}
+    ${x.ds?`<details><summary>Details</summary><p class="ds">${esc(x.ds)}</p></details>`:""}
+    <div class="lk">${x.g?`<a href="https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(x.g)}" target="_blank" rel="noopener">In Karte zeigen</a>`:""}${x.url?`<a href="${esc(x.url)}" target="_blank" rel="noopener">Details bei der VMZ</a>`:""}</div>
+  </article>`).join("")+(l.length>150?'<div class="vmsg">Weitere '+(l.length-150)+' Einträge – nutze die Suche.</div>':""):'<div class="vmsg">'+(q?"Nichts gefunden für „"+esc(vQ.trim())+"“.":"Keine Meldungen in dieser Kategorie.")+'</div>';
 }
 $("vChips").addEventListener("click",e=>{const b=e.target.closest("button");if(!b)return;vF=b.dataset.f;renderV()});
+$("vSeg").addEventListener("click",e=>{const b=e.target.closest("button");if(!b||b.dataset.s===vS)return;vS=b.dataset.s;vF="all";const v=V[vS];if(!v.data||Date.now()-v.time>300000)loadV();else renderV()});
+$("vQ").addEventListener("input",e=>{vQ=e.target.value;renderV()});
 $("vRef").onclick=loadV;
 function show(v){
-  $("vK").hidden=v!=="k";$("vV").hidden=v!=="v";
+  $("vK").hidden=v!=="k";$("vV").hidden=v!=="v";document.querySelector(".hr .seg").hidden=v!=="k";
   document.querySelectorAll(".tabs button").forEach(b=>b.setAttribute("aria-pressed",b.dataset.v===v));
   history.replaceState(null,"",v==="v"?"#verkehr":location.pathname+location.search);
-  if(v==="v"&&(!vData||Date.now()-vTime>300000))loadV();
+  if(v==="k")locate();if(v==="v"){const d=V[vS];if(!d.data||Date.now()-d.time>300000)loadV();else renderV()}
   scrollTo(0,0);
 }
 document.querySelector(".tabs").addEventListener("click",e=>{const b=e.target.closest("button");if(b)show(b.dataset.v)});
 setApp(st.app);
 show(location.hash==="#verkehr"?"v":"k");
+document.addEventListener("visibilitychange",()=>{if(!document.hidden&&!$("vK").hidden)locate()});
+setInterval(()=>{if(!$("vK").hidden)locate()},120000);
 addEventListener("hashchange",()=>show(location.hash==="#verkehr"?"v":"k"));
 }
 </script>
