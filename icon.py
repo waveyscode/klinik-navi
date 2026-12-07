@@ -1,23 +1,33 @@
 import zlib,struct,sys,os
+# Entwurf E: roter Navi-Pfeil nach oben, kleines rotes Kreuz darunter, weisser Hintergrund
+ARROW=[(50,10),(75,62),(50,51),(25,62)]
+RECTS=[(46,66,54,88),(39,73,61,81)]
+def inpoly(x,y,p):
+    c=False
+    j=len(p)-1
+    for i in range(len(p)):
+        xi,yi=p[i];xj,yj=p[j]
+        if (yi>y)!=(yj>y) and x<(xj-xi)*(y-yi)/(yj-yi)+xi: c=not c
+        j=i
+    return c
+def inside(x,y):
+    if inpoly(x,y,ARROW): return True
+    for a,b,c,d in RECTS:
+        if a<=x<=c and b<=y<=d: return True
+    return False
 def png(path,N):
-    Y=(255,229,0);O=(243,146,0);R=(215,20,26);W=(255,255,255)
+    R=(215,20,26);W=(255,255,255)
+    S=4
     rows=[]
     for y in range(N):
         r=bytearray([0])
         for x in range(N):
-            u,v=x/N,y/N
-            t=min(1,max(0,(u*0.8+v*0.2-0.2)/0.8))
-            c=tuple(int(Y[i]+(O[i]-Y[i])*t) for i in range(3))
-            if 0.70<v<=0.80: c=R if int((x+y)/(N*0.06))%2==0 else Y
-            if v>0.80: c=R
-            # cross in red rounded square
-            cx,cy=u-0.5,v-0.40
-            if abs(cx)<0.25 and abs(cy)<0.25:
-                k=0.06
-                ax,ay=abs(cx)-(0.25-k),abs(cy)-(0.25-k)
-                if not(ax>0 and ay>0 and ax*ax+ay*ay>k*k): c=R
-                if (abs(cx)<0.055 and abs(cy)<0.17) or (abs(cy)<0.055 and abs(cx)<0.17): c=W
-            r+=bytes(c)
+            k=0
+            for sy in range(S):
+                for sx in range(S):
+                    if inside((x+(sx+.5)/S)*100/N,(y+(sy+.5)/S)*100/N): k+=1
+            t=k/(S*S)
+            r+=bytes(int(W[i]+(R[i]-W[i])*t) for i in range(3))
         rows.append(bytes(r))
     raw=b''.join(rows)
     def ch(t,d): return struct.pack('>I',len(d))+t+d+struct.pack('>I',zlib.crc32(t+d)&0xffffffff)
