@@ -2,9 +2,9 @@
 <html lang="de">
 <head>
 <meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>Klinik-Navi</title>
-<meta name="claude:search" content="Eine Schnellwahl-Liste für Krankenhäuser: ein Tipp auf eine Klinik öffnet die Route in Google Maps oder Apple Karten. Große, kontrastreiche Buttons, schlichte Kopfzeile mit rot-gelben diagonalen Warnstreifen wie an einem Rettungswagen, mit Suche, Favoriten, Hell-/Dunkelmodus-Schalter und einem Bearbeiten-Modus für eigene Ziele und Notaufnahme-Zufahrten. Ähnlich einer Kurzwahl oder einem Navi-Favoritenmenü.">
+<meta name="claude:search" content="Eine Schnellwahl-Liste für Krankenhäuser: ein Tipp auf eine Klinik öffnet die Route in Google Maps oder Apple Karten. Große, kontrastreiche Buttons, schlichte Kopfzeile mit rot-gelben diagonalen Warnstreifen wie an einem Rettungswagen, mit Suche, Favoriten, Hell-/Dunkelmodus-Schalter und einem Bearbeiten-Modus für eigene Ziele und Notaufnahme-Zufahrten. Ein zweiter Reiter zeigt aktuelle Autobahn-Baustellen, Sperrungen und Warnungen in der Umgebung. Ähnlich einer Kurzwahl oder einem Navi-Favoritenmenü.">
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="apple-touch-icon" href="apple-touch-icon.png">
 <link rel="icon" href="icon-192.png">
@@ -22,7 +22,7 @@
    PICTURE the list of hospitals itself, each one a large tap field with its destination
    COLOUR plain header (white by day, graphite at night), signal red #d7141a leads, red-yellow stripe as the only RTW accent, graphite at night / light grey by day
    TYPE Barlow Condensed (road-sign lettering) + Barlow
-   LAYOUT centred header (title, subtitle, map-app switch; theme button in the corner), search + filter, then the list */
+   LAYOUT centred header, two views (Kliniken, Verkehr) switched by a bottom tab bar; traffic view lists live motorway reports */
 :root{color-scheme:light dark;--bg:light-dark(#f4f5f6,#111316);--card:light-dark(#ffffff,#1b1e22);--ink:light-dark(#121417,#f2f3f5);--dim:light-dark(#5b626b,#9aa3ad);--line:light-dark(#d9dde1,#2c3137);--red:#d7141a;--redk:light-dark(#b30f15,#ff5a5f);--yel:#ffe500;--org:#f39200;--fav:light-dark(#c98a00,#ffc53d)}
 :root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
 *{box-sizing:border-box;min-width:0}
@@ -82,7 +82,39 @@ dialog input{font:16px Barlow,sans-serif;min-height:48px;padding:0 12px;border-r
 .row .del{margin-right:auto;color:var(--redk)}
 .toast{position:fixed;left:50%;bottom:18px;transform:translateX(-50%);background:var(--ink);color:var(--bg);padding:10px 16px;border-radius:10px;font-weight:600;opacity:0;transition:opacity .2s;pointer-events:none}
 .toast.show{opacity:1}
-@media(prefers-reduced-motion:reduce){.toast,.ib{transition:none}}
+.tabs{position:fixed;left:0;right:0;bottom:0;z-index:5;display:flex;justify-content:center;gap:4px;background:var(--card);border-top:1px solid var(--line);padding:6px 12px calc(6px + env(safe-area-inset-bottom,0px))}
+.tabs button{flex:0 1 180px;border:0;background:transparent;color:var(--dim);font:600 13px Barlow,sans-serif;min-height:52px;border-radius:12px;display:grid;justify-items:center;align-content:center;gap:2px;cursor:pointer}
+.tabs button[aria-pressed=true]{color:var(--redk)}
+body{padding-bottom:calc(80px + env(safe-area-inset-bottom,0px))}
+.vhead{display:flex;align-items:center;justify-content:space-between;gap:12px;max-width:720px;margin:0 auto 12px}
+.vhead h2{font:700 28px/1.05 "Barlow Condensed",sans-serif;margin:0}
+.vhead p{margin:2px 0 0;color:var(--dim);font-size:14px}
+.ib.spin svg{animation:sp 1s linear infinite}
+@keyframes sp{to{transform:rotate(360deg)}}
+.chips{display:flex;gap:6px;overflow-x:auto;max-width:720px;margin:0 auto 14px;padding-bottom:2px}
+.chips button{flex:none;border:0;border-radius:999px;min-height:40px;padding:0 14px;font:600 15px Barlow,sans-serif;background:color-mix(in srgb,var(--ink) 7%,transparent);color:var(--ink);cursor:pointer;white-space:nowrap}
+.chips button[aria-pressed=true]{background:var(--ink);color:var(--bg)}
+.chips b{font-weight:600;opacity:.6;margin-left:4px}
+.vlist{display:grid;gap:10px;max-width:720px;margin:0 auto}
+.tc{background:var(--card);border:2px solid var(--line);border-radius:16px;padding:14px 16px}
+.tb{display:flex;gap:6px;align-items:center;flex-wrap:wrap;margin-bottom:6px}
+.bd{font-size:13px;font-weight:700;padding:2px 9px;border-radius:999px}
+.t-closure .bd{background:var(--red);color:#fff}
+.t-roadworks .bd{background:#f39200;color:#111}
+.t-warning .bd{background:var(--yel);color:#111}
+.rd{font:700 14px Barlow,sans-serif;padding:1px 8px;border-radius:6px;background:#1d4fa3;color:#fff}
+.fut{font-size:13px;color:var(--dim);font-weight:600}
+.km{margin-left:auto;font-size:13px;color:var(--dim);white-space:nowrap}
+.tc h3{font:700 21px/1.15 "Barlow Condensed",sans-serif;margin:0;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
+.tc .dir{margin:2px 0 0;color:var(--dim);font-size:15px}
+.tc .when{margin:6px 0 0;font-size:15px;font-weight:600;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
+.tc details{margin-top:6px}
+.tc summary{cursor:pointer;color:var(--redk);font-weight:600;font-size:15px;min-height:36px;display:flex;align-items:center}
+.tc .ds{margin:4px 0 8px;font-size:14px;color:var(--dim);white-space:pre-line}
+.tc a{color:var(--redk);font-weight:600}
+.vmsg{max-width:720px;margin:0 auto;padding:28px;text-align:center;color:var(--dim);border:2px dashed var(--line);border-radius:16px}
+.vsrc{max-width:720px;margin:18px auto 0;text-align:center;color:var(--dim);font-size:13px}
+@media(prefers-reduced-motion:reduce){.toast,.ib{transition:none}.ib.spin svg{animation:none}}
 </style>
 </head>
 <body>
@@ -101,6 +133,7 @@ dialog input{font:16px Barlow,sans-serif;min-height:48px;padding:0 12px;border-r
 </header>
 <div class="stripe"></div>
 <main>
+<section id="vK">
   <div class="tools">
     <label class="sbox"><svg width="20" height="20" viewBox="0 0 24 24" aria-hidden="true"><circle cx="10.5" cy="10.5" r="6.5" fill="none" stroke="currentColor" stroke-width="2.2"/><path d="m15.5 15.5 5 5" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"/></svg><input id="q" class="search" type="search" placeholder="Klinik suchen" aria-label="Klinik suchen" autocomplete="off"></label>
     <button id="favOnly" class="ib" aria-pressed="false" aria-label="Nur Favoriten zeigen" title="Nur Favoriten"><svg width="22" height="22" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2.8l2.8 5.9 6.4.8-4.7 4.4 1.2 6.4L12 17.2l-5.7 3.1 1.2-6.4L2.8 9.5l6.4-.8z" fill="currentColor"/></svg></button>
@@ -121,7 +154,21 @@ dialog input{font:16px Barlow,sans-serif;min-height:48px;padding:0 12px;border-r
       </div>
     </details>
   </div>
+</section>
+<section id="vV" hidden>
+  <div class="vhead">
+    <div><h2>Verkehr rund um Bremen</h2><p id="vStand">Noch nicht geladen</p></div>
+    <button id="vRef" class="ib" aria-label="Meldungen aktualisieren" title="Aktualisieren"><svg width="22" height="22" viewBox="0 0 24 24" aria-hidden="true"><path d="M20 12a8 8 0 1 1-2.34-5.66M20 4v5h-5" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></svg></button>
+  </div>
+  <div id="vChips" class="chips" role="group" aria-label="Meldungen filtern"></div>
+  <div id="vList" class="vlist"></div>
+  <p class="vsrc">Quelle: Autobahn GmbH des Bundes (verkehr.autobahn.de). Autobahnen A1, A27, A28, A270 und A281 im Umkreis von 30 km um Bremen. Stadtstraßen sind noch nicht dabei.</p>
+</section>
 </main>
+<nav class="tabs" aria-label="Bereiche">
+  <button data-v="k" aria-pressed="true"><svg width="24" height="24" viewBox="0 0 26 26" aria-hidden="true"><path d="M10 2h6v8h8v6h-8v8h-6v-8H2v-6h8z" fill="currentColor"/></svg>Kliniken</button>
+  <button data-v="v" aria-pressed="false"><svg width="24" height="24" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2 1.5 21h21z" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linejoin="round"/><path d="M12 9v5" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"/><circle cx="12" cy="17.5" r="1.3" fill="currentColor"/></svg>Verkehr</button>
+</nav>
 
 <dialog id="dlg">
   <form id="frm" method="dialog">
@@ -230,7 +277,49 @@ let th=null;try{th=localStorage.getItem(TK)}catch(e){}
 if(th!=="dark"&&th!=="light")th=document.documentElement.dataset.theme||(matchMedia("(prefers-color-scheme: dark)").matches?"dark":"light");
 setTheme(th,false);
 $("thm").onclick=()=>setTheme(document.documentElement.dataset.theme==="dark"?"light":"dark",true);
+const ROADS=["A1","A27","A28","A270","A281"],SV={closure:"Sperrung",roadworks:"Baustelle",warning:"Warnung"},HB=[53.0758,8.8072];
+let vData=null,vErr=false,vLoad=false,vTime=0,vF="all";
+const km=(a,b)=>{const r=Math.PI/180,dp=(b[0]-a[0])*r,dl=(b[1]-a[1])*r,x=Math.sin(dp/2)**2+Math.cos(a[0]*r)*Math.cos(b[0]*r)*Math.sin(dl/2)**2;return 12742*Math.asin(Math.sqrt(x))};
+const when=d=>{const b=d.find(l=>l.startsWith("Beginn:")),e=d.find(l=>l.startsWith("Ende:"));if(b)return b.replace("Beginn: ","ab ")+(e?" · "+e.replace("Ende: ","bis "):"");const i=d.findIndex(l=>/gültig|Zeitraum/.test(l));return i>=0?(d[i+1]||""):""};
+async function loadV(){
+  if(vLoad)return;vLoad=true;$("vRef").classList.add("spin");renderV();
+  const jobs=[];for(const r of ROADS)for(const s of Object.keys(SV))jobs.push(fetch("https://verkehr.autobahn.de/o/autobahn/"+r+"/services/"+s).then(x=>x.ok?x.json():Promise.reject()).then(j=>(j[s]||[]).map(it=>({...it,_t:s,_r:r}))).catch(()=>null));
+  const res=await Promise.all(jobs);
+  if(res.every(x=>x===null)){vErr=true}else{
+    const seen=new Set();vErr=false;vTime=Date.now();
+    vData=res.flat().filter(x=>x&&x.coordinate).map(x=>({...x,_km:km(HB,[+x.coordinate.lat,+x.coordinate.long])})).filter(x=>x._km<=30&&!seen.has(x.identifier)&&seen.add(x.identifier));
+    const o={closure:0,warning:1,roadworks:2};vData.sort((a,b)=>(a.future-b.future)||(o[a._t]-o[b._t])||(a._km-b._km));
+  }
+  vLoad=false;$("vRef").classList.remove("spin");renderV();
+}
+function renderV(){
+  const st2=$("vStand");
+  if(vLoad&&!vData){st2.textContent="Lade Meldungen …";$("vList").innerHTML='<div class="vmsg">Meldungen werden geladen …</div>';return}
+  if(vErr&&!vData){st2.textContent="Keine Verbindung";$("vList").innerHTML='<div class="vmsg">Meldungen konnten nicht geladen werden. Prüfe die Internetverbindung und tippe auf Aktualisieren.</div>';$("vChips").innerHTML="";return}
+  if(!vData)return;
+  const t=new Date(vTime);st2.textContent=(vErr?"Aktualisieren fehlgeschlagen · ":"")+"Stand "+t.toLocaleTimeString("de-DE",{hour:"2-digit",minute:"2-digit"})+" Uhr · "+vData.length+" Meldungen";
+  const n=k=>vData.filter(x=>x._t===k).length;
+  $("vChips").innerHTML=[["all","Alle",vData.length],["closure","Sperrungen",n("closure")],["roadworks","Baustellen",n("roadworks")],["warning","Warnungen",n("warning")]].map(([k,l,c])=>`<button data-f="${k}" aria-pressed="${vF===k}">${l}<b>${c}</b></button>`).join("");
+  const l=vData.filter(x=>vF==="all"||x._t===vF);
+  $("vList").innerHTML=l.length?l.map(x=>{const d=(x.description||[]).map(String),w=when(d),ti=String(x.title||"").replace(/^A\d+\s*\|\s*/,""),g=x.coordinate.lat+","+x.coordinate.long;return `<article class="tc t-${x._t}">
+    <div class="tb"><span class="bd">${SV[x._t]}</span><span class="rd">${esc(x._r)}</span>${x.future?'<span class="fut">geplant</span>':""}<span class="km">${Math.round(x._km)} km</span></div>
+    <h3>${esc(ti)}</h3>${x.subtitle?`<p class="dir">${esc(String(x.subtitle).trim())}</p>`:""}${w?`<p class="when">${esc(w)}</p>`:""}
+    <details><summary>Details</summary><p class="ds">${esc(d.join("\n").trim())}</p><a href="https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(g)}" target="_blank" rel="noopener">In Karte zeigen</a></details>
+  </article>`}).join(""):'<div class="vmsg">Keine Meldungen in dieser Kategorie.</div>';
+}
+$("vChips").addEventListener("click",e=>{const b=e.target.closest("button");if(!b)return;vF=b.dataset.f;renderV()});
+$("vRef").onclick=loadV;
+function show(v){
+  $("vK").hidden=v!=="k";$("vV").hidden=v!=="v";
+  document.querySelectorAll(".tabs button").forEach(b=>b.setAttribute("aria-pressed",b.dataset.v===v));
+  history.replaceState(null,"",v==="v"?"#verkehr":location.pathname+location.search);
+  if(v==="v"&&(!vData||Date.now()-vTime>300000))loadV();
+  scrollTo(0,0);
+}
+document.querySelector(".tabs").addEventListener("click",e=>{const b=e.target.closest("button");if(b)show(b.dataset.v)});
 setApp(st.app);
+show(location.hash==="#verkehr"?"v":"k");
+addEventListener("hashchange",()=>show(location.hash==="#verkehr"?"v":"k"));
 }
 </script>
 </body>
