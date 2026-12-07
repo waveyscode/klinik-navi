@@ -1,0 +1,225 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Klinik-Navi</title>
+<meta name="claude:search" content="Eine Schnellwahl-Liste für Krankenhäuser: ein Tipp auf eine Klinik öffnet die Route in Google Maps oder Apple Karten. Große, kontrastreiche Buttons, Kopfzeile in Gelb, Orange und Rot mit diagonalen Warnstreifen wie an einem Rettungswagen, mit Suche, Favoriten, Hell-/Dunkelmodus-Schalter und einem Bearbeiten-Modus für eigene Ziele und Notaufnahme-Zufahrten. Ähnlich einer Kurzwahl oder einem Navi-Favoritenmenü.">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="apple-touch-icon" href="apple-touch-icon.png">
+<link rel="icon" href="icon-192.png">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Klinik-Navi">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
+<meta name="theme-color" content="#ffe500">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@600;700&family=Barlow:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+/* VOICE everyday tool for work in the vehicle: calm, loud only where it matters
+   IDEA the Bremen RTW's flank: yellow body fading to orange, red lower band with red-yellow diagonal warning stripes
+   PICTURE the list of hospitals itself, each one a large tap field with its destination
+   COLOUR signal yellow #ffe500 to orange #f39200 header, signal red #d7141a leads, graphite at night / light grey by day
+   TYPE Barlow Condensed (road-sign lettering) + Barlow
+   LAYOUT stripe header, search + filter, then the list in one column on phone, two columns from 760px */
+:root{color-scheme:light dark;--bg:light-dark(#f4f5f6,#111316);--card:light-dark(#ffffff,#1b1e22);--ink:light-dark(#121417,#f2f3f5);--dim:light-dark(#5b626b,#9aa3ad);--line:light-dark(#d9dde1,#2c3137);--red:#d7141a;--redk:light-dark(#b30f15,#ff5a5f);--yel:#ffe500;--org:#f39200;--fav:light-dark(#c98a00,#ffc53d)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+html,body{margin:0}
+body{background:var(--bg);color:var(--ink);font:16px/1.45 Barlow,system-ui,sans-serif;overflow-x:clip;-webkit-tap-highlight-color:transparent}
+.stripe{height:22px;background:repeating-linear-gradient(-45deg,var(--red) 0 16px,var(--yel) 16px 32px);border-top:6px solid var(--red)}
+header{background:linear-gradient(100deg,var(--yel) 35%,var(--org));color:#111;padding:18px max(16px,4vw) 16px;display:flex;align-items:flex-end;justify-content:space-between;gap:12px;flex-wrap:wrap}
+h1{font:700 clamp(32px,7vw,46px)/1.05 "Barlow Condensed",sans-serif;letter-spacing:-.01em;margin:0}
+header p{margin:2px 0 0;opacity:.8;font-size:15px}
+.hr{display:flex;gap:8px;align-items:center;flex-wrap:wrap}
+.thm{width:48px;height:48px;border:0;border-radius:12px;background:rgba(0,0,0,.1);color:#111;cursor:pointer;display:grid;place-items:center}
+.thm[aria-pressed=true]{background:#111;color:var(--yel)}
+.seg{display:flex;background:rgba(0,0,0,.1);border-radius:12px;padding:4px;gap:4px}
+.seg button{border:0;background:transparent;color:#111;font:600 15px Barlow,sans-serif;padding:0 14px;min-height:40px;border-radius:9px;cursor:pointer}
+.seg button[aria-pressed=true]{background:var(--red);color:#fff}
+main{padding:16px max(16px,4vw) 40px;max-width:1240px;margin:0 auto}
+.tools{display:flex;gap:10px;flex-wrap:wrap;align-items:center;margin-bottom:14px}
+.search{flex:1 1 220px;font:500 17px Barlow,sans-serif;padding:0 14px;min-height:50px;border-radius:12px;border:2px solid var(--line);background:var(--card);color:var(--ink)}
+.search:focus,button:focus-visible,input:focus,textarea:focus{outline:3px solid var(--redk);outline-offset:2px}
+.btn{font:600 16px Barlow,sans-serif;min-height:50px;padding:0 16px;border-radius:12px;border:2px solid var(--line);background:var(--card);color:var(--ink);cursor:pointer}
+.btn.on{border-color:var(--redk);color:var(--redk)}
+.btn.red{background:var(--red);border-color:var(--red);color:#fff}
+.list{display:grid;gap:12px;grid-template-columns:minmax(0,1fr)}
+@media(min-width:760px){.list{grid-template-columns:repeat(2,minmax(0,1fr))}}
+.item{display:flex;align-items:stretch;background:var(--card);border:2px solid var(--line);border-radius:16px;overflow:hidden}
+.go{flex:1;display:flex;gap:14px;align-items:center;padding:14px 16px;color:inherit;text-decoration:none;min-height:84px}
+.go:active{background:color-mix(in srgb,var(--red) 12%,transparent)}
+.cross{flex:none;width:46px;height:46px;border-radius:12px;background:var(--red);display:grid;place-items:center}
+.nm{font:700 24px/1.1 "Barlow Condensed",sans-serif;display:block}
+.ad{color:var(--dim);font-size:15px;display:block;margin-top:2px}
+.nt{display:inline-block;margin-top:6px;font-size:13px;font-weight:600;padding:2px 8px;border-radius:6px;background:color-mix(in srgb,var(--red) 14%,transparent);color:var(--redk)}
+.zna{display:inline-block;margin-top:6px;margin-left:4px;font-size:13px;font-weight:600;padding:2px 8px;border-radius:6px;border:1px solid var(--line);color:var(--dim)}
+.side{display:flex;flex-direction:column;border-left:2px solid var(--line)}
+.side button{flex:1;width:56px;border:0;background:transparent;color:var(--dim);cursor:pointer;display:grid;place-items:center}
+.side button+button{border-top:2px solid var(--line)}
+.side .star[aria-pressed=true]{color:var(--fav)}
+.empty{padding:28px;text-align:center;color:var(--dim);border:2px dashed var(--line);border-radius:16px}
+.foot{margin-top:22px;color:var(--dim);font-size:14px;line-height:1.5}
+.foot details{margin-top:10px}
+.foot summary{cursor:pointer;font-weight:600;color:var(--ink);min-height:44px;display:flex;align-items:center}
+textarea{width:100%;min-height:120px;font:14px/1.4 ui-monospace,monospace;border-radius:10px;border:2px solid var(--line);background:var(--card);color:var(--ink);padding:10px}
+dialog{border:0;border-radius:18px;padding:0;width:min(520px,calc(100vw - 24px));background:var(--card);color:var(--ink)}
+dialog::backdrop{background:rgba(0,0,0,.55)}
+dialog form{padding:20px;display:grid;gap:12px}
+dialog h2{font:700 28px/1.05 "Barlow Condensed",sans-serif;margin:0}
+label{font-weight:600;font-size:15px;display:grid;gap:4px}
+label small{font-weight:400;color:var(--dim);font-size:13px}
+dialog input{font:16px Barlow,sans-serif;min-height:48px;padding:0 12px;border-radius:10px;border:2px solid var(--line);background:var(--bg);color:var(--ink)}
+.row{display:flex;gap:10px;flex-wrap:wrap;justify-content:flex-end}
+.row .del{margin-right:auto;color:var(--redk)}
+.toast{position:fixed;left:50%;bottom:18px;transform:translateX(-50%);background:var(--ink);color:var(--bg);padding:10px 16px;border-radius:10px;font-weight:600;opacity:0;transition:opacity .2s;pointer-events:none}
+.toast.show{opacity:1}
+@media(prefers-reduced-motion:reduce){.toast{transition:none}}
+</style>
+</head>
+<body>
+<header>
+  <div>
+    <h1>Klinik-Navi</h1>
+    <p>Klinik antippen, Route startet.</p>
+  </div>
+  <div class="hr">
+  <div class="seg" role="group" aria-label="Navigations-App">
+    <button id="appG" aria-pressed="true">Google Maps</button>
+    <button id="appA" aria-pressed="false">Apple Karten</button>
+  </div>
+  <button id="thm" class="thm" aria-pressed="false" aria-label="Dunkelmodus"></button>
+  </div>
+</header>
+<div class="stripe"></div>
+<main>
+  <div class="tools">
+    <input id="q" class="search" type="search" placeholder="Klinik suchen …" autocomplete="off">
+    <button id="favOnly" class="btn" aria-pressed="false">★ Favoriten</button>
+    <button id="edit" class="btn" aria-pressed="false">Bearbeiten</button>
+    <button id="add" class="btn red" hidden>+ Klinik</button>
+  </div>
+  <div id="list" class="list"></div>
+  <div class="foot">
+    Startliste: Bremer Kliniken mit Hausadresse, bitte im Dienst prüfen. Für die Liegendanfahrt im Bearbeiten-Modus Koordinaten der Notaufnahme eintragen (in Google Maps lange auf die Einfahrt tippen, Zahlen kopieren).
+    Daten bleiben nur auf diesem Gerät.
+    <details>
+      <summary>Liste sichern oder übertragen</summary>
+      <textarea id="json" spellcheck="false" aria-label="Klinikliste als Text"></textarea>
+      <div class="row" style="margin-top:8px">
+        <button id="reset" class="btn del">Startliste wiederherstellen</button>
+        <button id="copy" class="btn">Kopieren</button>
+        <button id="load" class="btn red">Einfügen übernehmen</button>
+      </div>
+    </details>
+  </div>
+</main>
+
+<dialog id="dlg">
+  <form id="frm" method="dialog">
+    <h2 id="dlgT">Klinik bearbeiten</h2>
+    <label>Name<input id="fName" required></label>
+    <label>Adresse<input id="fAddr" placeholder="Straße Nr, PLZ Ort"></label>
+    <label>Zufahrt Notaufnahme <small>Koordinaten, z. B. 53.0712, 8.8256. Wenn gesetzt, wird dorthin navigiert.</small><input id="fGeo" inputmode="decimal" placeholder="Breite, Länge"></label>
+    <label>Notiz <small>z. B. Fachgebiet, Zufahrt über Hinterhof</small><input id="fNote"></label>
+    <div class="row">
+      <button type="button" id="fDel" class="btn del">Löschen</button>
+      <button type="button" id="fCancel" class="btn">Abbrechen</button>
+      <button type="submit" class="btn red">Speichern</button>
+    </div>
+  </form>
+</dialog>
+<div id="toast" class="toast" role="status"></div>
+
+<script>
+{
+const START=[
+  {id:"mitte",name:"Klinikum Bremen-Mitte",addr:"St.-Jürgen-Straße 1, 28205 Bremen",geo:"",note:"Prof.-Hess-Kinderklinik"},
+  {id:"ldw",name:"Klinikum Links der Weser",addr:"Senator-Weßling-Straße 1, 28277 Bremen",geo:"",note:"Herzzentrum"},
+  {id:"ost",name:"Klinikum Bremen-Ost",addr:"Züricher Straße 40, 28325 Bremen",geo:"",note:""},
+  {id:"nord",name:"Klinikum Bremen-Nord",addr:"Hammersbecker Straße 228, 28755 Bremen",geo:"",note:""},
+  {id:"rkk",name:"Rotes Kreuz Krankenhaus",addr:"St.-Pauli-Deich 24, 28199 Bremen",geo:"",note:""},
+  {id:"diako",name:"DIAKO Ev. Diakonie-Krankenhaus",addr:"Gröpelinger Heerstraße 406, 28239 Bremen",geo:"",note:""},
+  {id:"sjs",name:"St. Joseph-Stift",addr:"Schwachhauser Heerstraße 54, 28209 Bremen",geo:"",note:""},
+  {id:"roland",name:"Roland-Klinik",addr:"Niedersachsendamm 72, 28201 Bremen",geo:"",note:""}
+];
+const KEY="klinikNavi.v1";
+const store={get(){try{return JSON.parse(localStorage.getItem(KEY))}catch(e){return null}},set(v){try{localStorage.setItem(KEY,JSON.stringify(v))}catch(e){}}};
+let st=store.get()||{};
+if(!Array.isArray(st.list))st.list=START.map(x=>({...x}));
+if(!Array.isArray(st.fav))st.fav=["mitte","ldw"];
+if(st.app!=="apple")st.app="google";
+let editing=false,favOnly=false,cur=null;
+const $=id=>document.getElementById(id);
+const esc=s=>String(s??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+const save=()=>{store.set(st);$("json").value=JSON.stringify(st.list,null,1)};
+const toast=t=>{const e=$("toast");e.textContent=t;e.classList.add("show");clearTimeout(toast.t);toast.t=setTimeout(()=>e.classList.remove("show"),1800)};
+const geoOk=g=>/^\s*-?\d{1,2}(\.\d+)?\s*,\s*-?\d{1,3}(\.\d+)?\s*$/.test(g||"");
+const dest=h=>geoOk(h.geo)?h.geo.replace(/\s/g,""):h.addr||h.name;
+const url=h=>{const d=encodeURIComponent(dest(h));return st.app==="apple"?"https://maps.apple.com/?daddr="+d+"&dirflg=d":"https://www.google.com/maps/dir/?api=1&destination="+d+"&travelmode=driving&dir_action=navigate"};
+const icCross='<svg width="26" height="26" viewBox="0 0 26 26" aria-hidden="true"><path d="M10 2h6v8h8v6h-8v8h-6v-8H2v-6h8z" fill="#fff"/></svg>';
+const icStar='<svg width="26" height="26" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2.8l2.8 5.9 6.4.8-4.7 4.4 1.2 6.4L12 17.2l-5.7 3.1 1.2-6.4L2.8 9.5l6.4-.8z" fill="currentColor"/></svg>';
+const icPen='<svg width="24" height="24" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 17.5V20h2.5L17.8 8.7l-2.5-2.5zM20 6.5 17.5 4l-1.6 1.6 2.5 2.5z" fill="currentColor"/></svg>';
+function render(){
+  const q=$("q").value.trim().toLowerCase();
+  let l=st.list.filter(h=>!q||(h.name+" "+h.addr+" "+h.note).toLowerCase().includes(q));
+  if(favOnly)l=l.filter(h=>st.fav.includes(h.id));
+  l.sort((a,b)=>(st.fav.includes(b.id)-st.fav.includes(a.id))||a.name.localeCompare(b.name,"de"));
+  $("list").innerHTML=l.length?l.map(h=>{const f=st.fav.includes(h.id);return `<div class="item">
+    <a class="go" href="${esc(url(h))}" target="_blank" rel="noopener" data-id="${esc(h.id)}">
+      <span class="cross">${icCross}</span>
+      <span><span class="nm">${esc(h.name)}</span><span class="ad">${esc(h.addr||"Keine Adresse")}</span>${h.note?`<span class="nt">${esc(h.note)}</span>`:""}${geoOk(h.geo)?`<span class="zna">Zufahrt NA hinterlegt</span>`:""}</span>
+    </a>
+    <div class="side">${editing?`<button class="ed" data-id="${esc(h.id)}" aria-label="${esc(h.name)} bearbeiten">${icPen}</button>`:`<button class="star" data-id="${esc(h.id)}" aria-pressed="${f}" aria-label="${esc(h.name)} als Favorit">${icStar}</button>`}</div>
+  </div>`}).join(""):`<div class="empty">${favOnly?"Noch keine Favoriten. Tippe auf den Stern neben einer Klinik.":"Keine Klinik gefunden."}</div>`;
+}
+function setApp(a){st.app=a;$("appG").setAttribute("aria-pressed",a==="google");$("appA").setAttribute("aria-pressed",a==="apple");save();render()}
+function openDlg(h){
+  cur=h;$("dlgT").textContent=h?"Klinik bearbeiten":"Neue Klinik";
+  $("fName").value=h?.name||"";$("fAddr").value=h?.addr||"";$("fGeo").value=h?.geo||"";$("fNote").value=h?.note||"";
+  $("fDel").hidden=!h;$("dlg").showModal();
+}
+$("list").addEventListener("click",e=>{
+  const s=e.target.closest(".star"),d=e.target.closest(".ed"),g=e.target.closest(".go");
+  if(s){const id=s.dataset.id;st.fav=st.fav.includes(id)?st.fav.filter(x=>x!==id):[...st.fav,id];save();render();return}
+  if(d){openDlg(st.list.find(h=>h.id===d.dataset.id));return}
+  if(g&&editing){e.preventDefault();openDlg(st.list.find(h=>h.id===g.dataset.id))}
+});
+$("appG").onclick=()=>setApp("google");
+$("appA").onclick=()=>setApp("apple");
+$("q").oninput=render;
+$("favOnly").onclick=e=>{favOnly=!favOnly;e.currentTarget.classList.toggle("on",favOnly);e.currentTarget.setAttribute("aria-pressed",favOnly);render()};
+$("edit").onclick=e=>{editing=!editing;e.currentTarget.classList.toggle("on",editing);e.currentTarget.setAttribute("aria-pressed",editing);e.currentTarget.textContent=editing?"Fertig":"Bearbeiten";$("add").hidden=!editing;render()};
+$("add").onclick=()=>openDlg(null);
+$("fCancel").onclick=()=>$("dlg").close();
+$("fDel").onclick=()=>{if(!cur)return;st.list=st.list.filter(h=>h!==cur);st.fav=st.fav.filter(x=>x!==cur.id);save();render();$("dlg").close();toast("Gelöscht")};
+$("frm").addEventListener("submit",e=>{
+  e.preventDefault();
+  const geo=$("fGeo").value.trim();
+  if(geo&&!geoOk(geo)){toast("Koordinaten so eingeben: 53.07, 8.82");return}
+  const v={name:$("fName").value.trim(),addr:$("fAddr").value.trim(),geo,note:$("fNote").value.trim()};
+  if(!v.name)return;
+  if(cur)Object.assign(cur,v);else st.list.push({id:"k"+Date.now().toString(36),...v});
+  save();render();$("dlg").close();toast("Gespeichert");
+});
+$("copy").onclick=async()=>{try{await navigator.clipboard.writeText($("json").value);toast("Kopiert")}catch(e){$("json").select();toast("Text markiert, bitte manuell kopieren")}};
+$("load").onclick=()=>{try{const a=JSON.parse($("json").value);if(!Array.isArray(a)||!a.every(h=>h&&h.name))throw 0;st.list=a.map((h,i)=>({id:String(h.id||"k"+i),name:String(h.name),addr:String(h.addr||""),geo:String(h.geo||""),note:String(h.note||"")}));save();render();toast("Liste übernommen")}catch(e){toast("Text ist keine gültige Liste")}};
+$("reset").onclick=()=>{st.list=START.map(x=>({...x}));save();render();toast("Startliste wiederhergestellt")};
+const TK="klinikNavi.theme";
+const icMoon='<svg width="24" height="24" viewBox="0 0 24 24" aria-hidden="true"><path d="M20 14.5A8.5 8.5 0 0 1 9.5 4a8.5 8.5 0 1 0 10.5 10.5z" fill="currentColor"/></svg>';
+const icSun='<svg width="24" height="24" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="4.5" fill="currentColor"/><path d="M12 1.5v3M12 19.5v3M1.5 12h3M19.5 12h3M4.6 4.6l2.1 2.1M17.3 17.3l2.1 2.1M4.6 19.4l2.1-2.1M17.3 6.7l2.1-2.1" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>';
+function setTheme(t,keep){
+  document.documentElement.dataset.theme=t;
+  const d=t==="dark",b=$("thm");
+  b.setAttribute("aria-pressed",d);b.innerHTML=d?icSun:icMoon;b.setAttribute("aria-label",d?"Hellmodus einschalten":"Dunkelmodus einschalten");
+  if(keep)try{localStorage.setItem(TK,t)}catch(e){}
+}
+let th=null;try{th=localStorage.getItem(TK)}catch(e){}
+if(th!=="dark"&&th!=="light")th=document.documentElement.dataset.theme||(matchMedia("(prefers-color-scheme: dark)").matches?"dark":"light");
+setTheme(th,false);
+$("thm").onclick=()=>setTheme(document.documentElement.dataset.theme==="dark"?"light":"dark",true);
+setApp(st.app);
+}
+</script>
+</body>
+</html>
