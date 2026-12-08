@@ -82,7 +82,7 @@ label small{font-weight:400;color:var(--dim);font-size:13px}
 dialog input{font:16px Barlow,sans-serif;min-height:48px;padding:0 12px;border-radius:10px;border:2px solid var(--line);background:var(--bg);color:var(--ink)}
 .row{display:flex;gap:10px;flex-wrap:wrap;justify-content:flex-end}
 .row .del{margin-right:auto;color:var(--redk)}
-.toast{position:fixed;left:50%;bottom:18px;transform:translateX(-50%);background:var(--ink);color:var(--bg);padding:10px 16px;border-radius:10px;font-weight:600;opacity:0;transition:opacity .2s;pointer-events:none}
+.toast{position:fixed;left:50%;bottom:calc(84px + env(safe-area-inset-bottom,0px));z-index:6;max-width:calc(100vw - 32px);text-align:center;transform:translateX(-50%);background:var(--ink);color:var(--bg);padding:10px 16px;border-radius:10px;font-weight:600;opacity:0;transition:opacity .2s;pointer-events:none}
 .toast.show{opacity:1}
 .tabs{position:fixed;left:0;right:0;bottom:0;z-index:5;display:flex;justify-content:center;gap:4px;background:var(--card);border-top:1px solid var(--line);padding:6px 12px calc(6px + env(safe-area-inset-bottom,0px))}
 .tabs button{flex:0 1 180px;border:0;background:transparent;color:var(--dim);font:600 13px Barlow,sans-serif;min-height:52px;border-radius:12px;display:grid;justify-items:center;align-content:center;gap:2px;cursor:pointer}
@@ -120,6 +120,48 @@ body{padding-bottom:calc(80px + env(safe-area-inset-bottom,0px))}
 .t-hb .bd{background:color-mix(in srgb,var(--ink) 12%,transparent);color:var(--ink)}
 .tc .lk{display:flex;gap:18px;flex-wrap:wrap;margin-top:8px;font-size:15px}.tc .lk a{text-decoration:none;min-height:32px;display:inline-flex;align-items:center}
 .vsrc{max-width:720px;margin:18px auto 0;text-align:center;color:var(--dim);font-size:13px}
+.mw{max-width:720px;margin:0 auto}
+.msb{position:relative;margin-bottom:10px}
+.sug{list-style:none;margin:6px 0 0;padding:0;background:var(--card);border:2px solid var(--line);border-radius:16px;overflow:hidden}
+.sug li+li{border-top:1px solid var(--line)}
+.sug button{width:100%;text-align:left;border:0;background:transparent;color:var(--ink);font:600 17px/1.25 Barlow,sans-serif;padding:12px 16px;min-height:54px;cursor:pointer;display:flex;align-items:center;gap:10px}
+.sug button:active,.sug button.hl{background:color-mix(in srgb,var(--red) 10%,transparent)}
+.sug small,.mrow small{font-weight:500;color:var(--dim);font-size:13px;margin-left:auto;white-space:nowrap}
+.sug .free{color:var(--redk)}
+.pick{background:var(--card);border:2px solid var(--redk);border-radius:16px;padding:14px 16px;margin-bottom:14px;display:grid;gap:12px}
+.pick b{font:700 22px/1.15 "Barlow Condensed",sans-serif}
+.step{display:flex;align-items:center;gap:10px}
+.step button{width:52px;height:52px;border-radius:14px;border:2px solid var(--line);background:var(--bg);color:var(--ink);font:700 26px/1 Barlow,sans-serif;cursor:pointer}
+.step output{min-width:54px;text-align:center;font:700 30px/1 "Barlow Condensed",sans-serif}
+.quick{display:flex;gap:6px;flex-wrap:wrap}
+.quick button{min-width:46px;min-height:40px;border-radius:999px;border:0;background:color-mix(in srgb,var(--ink) 7%,transparent);color:var(--ink);font:600 15px Barlow,sans-serif;cursor:pointer}
+.msec{margin:18px 0 8px;display:flex;align-items:baseline;justify-content:space-between;gap:10px}
+.msec h3{font:700 22px/1.1 "Barlow Condensed",sans-serif;margin:0}
+.msec span{color:var(--dim);font-size:14px}
+.mlist{display:grid;gap:8px}
+.mrow{display:flex;align-items:center;gap:10px;background:var(--card);border:2px solid var(--line);border-radius:14px;padding:8px 8px 8px 14px;min-height:60px}
+.mrow .mn{flex:1;font-weight:600;font-size:16px;line-height:1.25}
+.mrow .mn small{display:block;margin:2px 0 0}
+.mrow .q{font:700 22px/1 "Barlow Condensed",sans-serif;min-width:34px;text-align:center}
+.mrow .sb{width:44px;height:44px;border-radius:12px;border:0;background:color-mix(in srgb,var(--ink) 7%,transparent);color:var(--ink);font:700 22px/1 Barlow,sans-serif;cursor:pointer;flex:none}
+.chk{cursor:pointer;width:100%;text-align:left;font:inherit;color:inherit}
+.chk .bx{flex:none;width:34px;height:34px;border-radius:10px;border:2px solid var(--line);display:grid;place-items:center;color:transparent}
+.chk[aria-pressed=true]{border-color:color-mix(in srgb,#1f9d55 60%,var(--line));background:color-mix(in srgb,#1f9d55 8%,var(--card))}
+.chk[aria-pressed=true] .bx{background:#1f9d55;border-color:#1f9d55;color:#fff}
+.chk[aria-pressed=true] .mn{text-decoration:line-through;color:var(--dim)}
+.mbtn{width:100%;margin-top:12px}
+.mbar{display:flex;gap:10px;margin-top:12px}.mbar .btn{flex:1}
+.hist details{background:var(--card);border:2px solid var(--line);border-radius:14px;padding:0 14px}
+.hist details+details{margin-top:8px}
+.hist summary{cursor:pointer;min-height:52px;display:flex;align-items:center;gap:8px;font-weight:600}
+.hist summary span{margin-left:auto;color:var(--dim);font-weight:500;font-size:14px}
+.hist ul{margin:0 0 12px;padding-left:18px}
+.hist li{margin:2px 0}
+.minfo{background:var(--card);border:2px dashed var(--line);border-radius:16px;padding:16px;color:var(--dim);margin-bottom:14px}
+.minfo b{color:var(--ink)}
+.minfo .btn{margin-top:10px}
+.filebtn{position:relative;overflow:hidden;display:inline-grid;place-items:center}
+.filebtn input{position:absolute;inset:0;opacity:0;cursor:pointer}
 @media(prefers-reduced-motion:reduce){.toast,.ib{transition:none}.ib.spin svg{animation:none}}
 </style>
 </head>
@@ -169,10 +211,47 @@ body{padding-bottom:calc(80px + env(safe-area-inset-bottom,0px))}
   <div id="vList" class="vlist"></div>
   <p class="vsrc" id="vSrc"></p>
 </section>
+<section id="vM" hidden>
+ <div class="mw">
+  <div class="vhead"><div><h2>Material</h2><p id="mStat">Verbrauch notieren, auf der Wache auffüllen</p></div></div>
+  <div id="mNoList" class="minfo" hidden><b>Noch keine Artikelliste geladen.</b><br>Lade einmal die Datei <b>material-artikel.json</b>, dann schlägt dir die Suche alle Artikel vom RTW vor. Ohne Liste kannst du Artikel auch frei eintippen.<br><label class="btn red filebtn">Artikelliste laden<input type="file" accept=".json,application/json" class="mFile"></label></div>
+  <div id="mNote">
+   <div class="msb">
+    <label class="sbox"><svg width="20" height="20" viewBox="0 0 24 24" aria-hidden="true"><circle cx="10.5" cy="10.5" r="6.5" fill="none" stroke="currentColor" stroke-width="2.2"/><path d="m15.5 15.5 5 5" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"/></svg><input id="mQ" class="search" type="search" placeholder="Verbraucht, z. B. Infus, rosa Viggo …" aria-label="Verbrauchten Artikel suchen" autocomplete="off" autocorrect="off" autocapitalize="off" spellcheck="false" enterkeyhint="done"></label>
+    <ul id="mSug" class="sug" role="listbox" hidden></ul>
+   </div>
+   <div id="mPick" class="pick" hidden>
+    <div><b id="mPN"></b><small id="mPB" style="display:block;color:var(--dim)"></small></div>
+    <div class="step"><button type="button" id="mMin" aria-label="Weniger">−</button><output id="mQty">1</output><button type="button" id="mPlus" aria-label="Mehr">+</button></div>
+     <div class="quick" id="mQuick"><button type="button">1</button><button type="button">2</button><button type="button">3</button><button type="button">5</button><button type="button">10</button></div>
+    <div class="row"><button type="button" id="mCancel" class="btn">Abbrechen</button><button type="button" id="mAdd" class="btn red">Notieren</button></div>
+   </div>
+   <div class="msec"><h3>Zum Auffüllen</h3><span id="mCnt"></span></div>
+   <div id="mOpen" class="mlist"></div>
+   <button id="mGo" class="btn red mbtn" hidden>Auffüllen</button>
+  </div>
+  <div id="mFill" hidden>
+   <div class="msec"><h3>Auffüllen</h3><span id="mDone"></span></div>
+   <p style="margin:0 0 10px;color:var(--dim);font-size:15px">Tippe an, was du aufgefüllt hast.</p>
+   <div id="mChk" class="mlist"></div>
+   <div class="mbar"><button id="mBack" class="btn">Zurück</button><button id="mSave" class="btn red">Fertig &amp; speichern</button></div>
+  </div>
+  <div class="msec"><h3>Verlauf</h3><span id="mHc"></span></div>
+  <div id="mHist" class="hist"></div>
+  <div class="foot">
+   Artikelliste, Notizen und Verlauf bleiben nur auf diesem Gerät.
+   <details><summary>Artikelliste &amp; Verlauf verwalten</summary>
+    <p id="mArtInfo" style="margin:4px 0 8px"></p>
+    <div class="row" style="justify-content:center"><label class="btn filebtn">Artikelliste neu laden<input type="file" accept=".json,application/json" class="mFile"></label><button id="mDelHist" class="btn del">Verlauf löschen</button></div>
+   </details>
+  </div>
+ </div>
+</section>
 </main>
 <nav class="tabs" aria-label="Bereiche">
   <button data-v="k" aria-pressed="true"><svg width="24" height="24" viewBox="0 0 26 26" aria-hidden="true"><path d="M10 2h6v8h8v6h-8v8h-6v-8H2v-6h8z" fill="currentColor"/></svg>Kliniken</button>
   <button data-v="v" aria-pressed="false"><svg width="24" height="24" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2 1.5 21h21z" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linejoin="round"/><path d="M12 9v5" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"/><circle cx="12" cy="17.5" r="1.3" fill="currentColor"/></svg>Verkehr</button>
+  <button data-v="m" aria-pressed="false"><svg width="24" height="24" viewBox="0 0 24 24" aria-hidden="true"><path d="M3.5 7.5 12 3l8.5 4.5v9L12 21l-8.5-4.5z M3.5 7.5 12 12l8.5-4.5M12 12v9" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"/></svg>Material</button>
 </nav>
 
 <dialog id="dlg">
@@ -369,19 +448,120 @@ $("vChips").addEventListener("click",e=>{const b=e.target.closest("button");if(!
 $("vSeg").addEventListener("click",e=>{const b=e.target.closest("button");if(!b||b.dataset.s===vS)return;vS=b.dataset.s;vF="all";const v=V[vS];if(!v.data||Date.now()-v.time>300000)loadV();else renderV()});
 $("vQ").addEventListener("input",e=>{vQ=e.target.value;renderV()});
 $("vRef").onclick=loadV;
+/* ---------- Material ---------- */
+const MK="klinikNavi.mat";
+let M={};try{M=JSON.parse(localStorage.getItem(MK))||{}}catch(e){}
+if(!Array.isArray(M.open))M.open=[];if(!Array.isArray(M.hist))M.hist=[];if(!M.use||typeof M.use!=="object")M.use={};
+const msave=()=>{try{localStorage.setItem(MK,JSON.stringify(M))}catch(e){toast("Speichern nicht möglich")}};
+const nz=s=>String(s||"").toLowerCase().replace(/ä/g,"ae").replace(/ö/g,"oe").replace(/ü/g,"ue").replace(/ß/g,"ss").replace(/[₂²]/g,"2").replace(/[^a-z0-9,%]+/g," ").trim();
+const tight=s=>s.replace(/(\d) (g|ml|mg|ch|cm|l)\b/g,"$1$2");
+const AL=[["venenverweilkanuele","viggo vigo braunuele flexuele zugang pvk"],["butterfly","zugang"],["jonosteril","jono ringer vollelektrolyt infusion"],["natriumchlorid","nacl kochsalz"],["nacl","natriumchlorid kochsalz"],["infusionssystem","infusionsbesteck"],["spritze","einwegspritze"],["venenstauer","stauer staubinde"],["applica","kanuelenpflaster fixierung"],["silkpflaster","tape"],["kompresse","tupfer"],["endotrachealtubus","tubus ett intubation"],["guedeltubus","guedel"],["wendltubus","wendl"],["i gel","igel larynx larynxmaske sga"],["larynxmaske","lama sga"],["ekg klebeelektroden","elektroden kleber"],["einmalhandschuhe","handschuhe peha"],["teststreifen","bz blutzucker stix"],["sicherheitslanzette","bz lanzette stechhilfe"],["absaugkatheter","absaugung"],["sekretabsaugbeutel","absaugbeutel absaugung"],["beatmungsbeutel","ambu"],["beatmungsmaske","ambu"],["hygienefilter","filter hme"],["sauerstoffbrille","o2 nasenbrille"],["sauerstoffinsufflations","o2"],["sauerstoffmaske","o2"],["sauerstoffflasche","o2 flasche"],["verneblermaske","vernebler inhalation"],["midazolam","buccolam dormicum"],["ass 500","aspirin acetylsalicylsaeure"],["butylscopolamin","buscopan"],["clemastin","tavegil"],["furosemid","lasix"],["urapidil","ebrantil"],["glyceroltrinitrat","nitro"],["epinephrin","adrenalin suprarenin"],["adrenalin","epinephrin suprarenin"],["methylprednisolon","urbason cortison"],["prednisolon","cortison"],["ipratropium","atrovent"],["salbutamol","sultanol"],["metoprolol","beloc"],["granisetron","kevatril"],["akrinor","cafedrin"],["einmal patientendecke","decke"],["rettungsdecke","decke alu"],["hygienelaken","laken"],["mund nasen schutz","mns op maske"],["ffp","maske"],["cutasept","hautdesinfektion desi spray"],["desderman","haendedesinfektion desi"],["haendedesinfektion","desi"],["mikrozid","desi tuecher wipes"],["dreiwegehahn","3 wege hahn"],["kombistopfen","stopfen"],["sicsac","brechbeutel kotztuete"],["umbettungstuch","tragetuch"],["kanuelenabwurf","abwurf"],["kanuelensammler","abwurf"],["einwegschutzkittel","kittel"],["perfusor","spritzenpumpe"]];
+let ART=[];
+function prepArt(){
+  const a=(M.art&&Array.isArray(M.art.artikel))?M.art.artikel:[];
+  ART=a.map(x=>{const n=String(x.n||""),b=String(x.b||""),nn=nz(n);let h=nn+" "+tight(nn)+" "+nz(b).replace(/ /g,"");for(const [k,v] of AL)if(nn.includes(k))h+=" "+v;return{n,b,k:b||n,nn,h:" "+h+" "}});
+}
+prepArt();
+const kOf=it=>it.b||it.n;
+function search(q){
+  const t=tight(nz(q)).split(" ").filter(Boolean);if(!t.length)return[];
+  const r=[];
+  for(const a of ART){
+    let s=0,ok=true;
+    for(const w of t){if(!a.h.includes(w)){ok=false;break}s+=a.h.includes(" "+w)?3:1;if(a.nn.startsWith(w))s+=2}
+    if(ok){s+=Math.min(6,(M.use[a.k]||0)*2)-a.n.length/80;r.push([s,a])}
+  }
+  return r.sort((x,y)=>y[0]-x[0]).slice(0,8).map(x=>x[1]);
+}
+let mSel=null,mQ=1,mHl=0,mSugL=[],fillDone=new Set();
+function renderSug(){
+  const q=$("mQ").value.trim(),ul=$("mSug");
+  if(!q){ul.hidden=true;ul.innerHTML="";mSugL=[];return}
+  mSugL=search(q);if(mHl>=mSugL.length+1)mHl=0;
+  ul.innerHTML=mSugL.map((a,i)=>`<li><button type="button" data-i="${i}" class="${i===mHl?"hl":""}">${esc(a.n)}${a.b?`<small>${esc(a.b)}</small>`:""}</button></li>`).join("")+
+    `<li><button type="button" data-i="free" class="free${mHl===mSugL.length?" hl":""}">„${esc(q)}“ als eigenen Eintrag notieren</button></li>`;
+  ul.hidden=false;
+}
+function pick(it){
+  mSel=it;mQ=1;$("mPN").textContent=it.n;$("mPB").textContent=it.free?"Eigener Eintrag":it.b?"Best.-Nr. "+it.b:"";
+  $("mQty").textContent=mQ;$("mPick").hidden=false;$("mSug").hidden=true;$("mQ").blur();
+  $("mPick").scrollIntoView({block:"nearest",behavior:"smooth"});
+}
+function setQ(n){mQ=Math.max(1,Math.min(99,n));$("mQty").textContent=mQ}
+function addSel(){
+  if(!mSel)return;const k=kOf(mSel);
+  const ex=M.open.find(x=>kOf(x)===k);
+  if(ex){ex.q+=mQ;ex.t=Date.now();M.open=[ex,...M.open.filter(x=>x!==ex)]}else M.open.unshift({n:mSel.n,b:mSel.b||"",q:mQ,t:Date.now()});
+  M.use[k]=(M.use[k]||0)+1;msave();
+  toast(mQ+" × "+mSel.n+" notiert");
+  mSel=null;$("mPick").hidden=true;$("mQ").value="";renderSug();renderM();
+}
+const fmtT=t=>new Date(t).toLocaleString("de-DE",{weekday:"short",day:"2-digit",month:"2-digit",hour:"2-digit",minute:"2-digit"})+" Uhr";
+function renderM(){
+  const has=ART.length>0,fill=!$("mFill").hidden;
+  $("mNoList").hidden=has;
+  const tot=M.open.reduce((s,x)=>s+x.q,0);
+  $("mStat").textContent=M.open.length?M.open.length+" Artikel offen ("+tot+" Stück)":"Verbrauch notieren, auf der Wache auffüllen";
+  $("mCnt").textContent=M.open.length?M.open.length+" Artikel":"";
+  $("mOpen").innerHTML=M.open.length?M.open.map((x,i)=>`<div class="mrow"><div class="mn">${esc(x.n)}${x.b?`<small>${esc(x.b)}</small>`:""}</div><button class="sb" data-m="${i}" aria-label="Eins weniger">−</button><span class="q" aria-label="Menge">${x.q}</span><button class="sb" data-p="${i}" aria-label="Eins mehr">+</button></div>`).join(""):'<div class="empty">Noch nichts notiert. Such oben nach dem verbrauchten Artikel.</div>';
+  $("mGo").hidden=!M.open.length;$("mGo").textContent="Auffüllen ("+M.open.length+")";
+  if(fill){
+    const l=[...M.open].sort((a,b)=>a.n.localeCompare(b.n,"de"));
+    $("mChk").innerHTML=l.map(x=>{const k=kOf(x),on=fillDone.has(k);return `<button class="mrow chk" data-k="${esc(k)}" aria-pressed="${on}"><span class="bx">${icOk}</span><span class="mn">${esc(x.n)}${x.b?`<small>${esc(x.b)}</small>`:""}</span><span class="q">${x.q}×</span></button>`}).join("");
+    $("mDone").textContent=fillDone.size+" von "+l.length+" erledigt";
+  }
+  $("mHc").textContent=M.hist.length?M.hist.length+" Mal aufgefüllt":"";
+  $("mHist").innerHTML=M.hist.length?M.hist.slice(0,60).map(h=>{const n=h.items.reduce((s,x)=>s+x.q,0);return `<details><summary>${esc(fmtT(h.t))}<span>${h.items.length} Artikel · ${n} Stück</span></summary><ul>${h.items.map(x=>`<li>${x.q} × ${esc(x.n)}</li>`).join("")}</ul></details>`}).join(""):'<div class="empty">Hier erscheint jede abgeschlossene Auffüll-Runde.</div>';
+  $("mArtInfo").textContent=has?(M.art.titel||"Artikelliste")+" · "+ART.length+" Artikel"+(M.art.stand?" · Stand "+new Date(M.art.stand).toLocaleDateString("de-DE"):""):"Keine Artikelliste geladen.";
+}
+function setFill(on){$("mNote").hidden=on;$("mFill").hidden=!on;if(on)fillDone=new Set();renderM();scrollTo(0,0)}
+$("mQ").addEventListener("input",()=>{mHl=0;$("mPick").hidden=true;mSel=null;renderSug()});
+$("mQ").addEventListener("keydown",e=>{
+  if($("mSug").hidden)return;const n=mSugL.length+1;
+  if(e.key==="ArrowDown"){e.preventDefault();mHl=(mHl+1)%n;renderSug()}
+  else if(e.key==="ArrowUp"){e.preventDefault();mHl=(mHl-1+n)%n;renderSug()}
+  else if(e.key==="Enter"){e.preventDefault();const q=$("mQ").value.trim();if(!q)return;pick(mHl<mSugL.length?mSugL[mHl]:{n:q,b:"",free:true})}
+  else if(e.key==="Escape"){$("mSug").hidden=true}
+});
+$("mSug").addEventListener("click",e=>{const b=e.target.closest("button");if(!b)return;const i=b.dataset.i;pick(i==="free"?{n:$("mQ").value.trim(),b:"",free:true}:mSugL[+i])});
+$("mMin").onclick=()=>setQ(mQ-1);$("mPlus").onclick=()=>setQ(mQ+1);
+$("mQuick").addEventListener("click",e=>{const b=e.target.closest("button");if(b)setQ(+b.textContent)});
+$("mCancel").onclick=()=>{mSel=null;$("mPick").hidden=true};
+$("mAdd").onclick=addSel;
+$("mOpen").addEventListener("click",e=>{const b=e.target.closest(".sb");if(!b)return;const i=+(b.dataset.m??b.dataset.p),x=M.open[i];if(!x)return;
+  if(b.dataset.p!=null)x.q=Math.min(99,x.q+1);else{x.q--;if(x.q<1){M.open.splice(i,1);toast(x.n+" entfernt")}}msave();renderM()});
+$("mGo").onclick=()=>setFill(true);
+$("mBack").onclick=()=>setFill(false);
+$("mChk").addEventListener("click",e=>{const b=e.target.closest(".chk");if(!b)return;const k=b.dataset.k;fillDone.has(k)?fillDone.delete(k):fillDone.add(k);renderM()});
+$("mSave").onclick=()=>{
+  if(!fillDone.size){toast("Noch nichts abgehakt");return}
+  const done=M.open.filter(x=>fillDone.has(kOf(x))),rest=M.open.filter(x=>!fillDone.has(kOf(x)));
+  M.hist.unshift({t:Date.now(),items:done.map(x=>({n:x.n,b:x.b,q:x.q}))});M.hist=M.hist.slice(0,200);M.open=rest;msave();
+  setFill(false);toast(rest.length?"Gespeichert · "+rest.length+" bleiben offen":"Alles aufgefüllt und gespeichert");
+};
+$("mDelHist").onclick=()=>{if(!M.hist.length){toast("Verlauf ist leer");return}if(confirm("Gesamten Verlauf löschen? Das kann nicht rückgängig gemacht werden.")){M.hist=[];msave();renderM();toast("Verlauf gelöscht")}};
+document.querySelectorAll(".mFile").forEach(inp=>inp.addEventListener("change",async()=>{
+  const f=inp.files&&inp.files[0];inp.value="";if(!f)return;
+  try{const j=JSON.parse(await f.text());const a=Array.isArray(j)?j:j.artikel;if(!Array.isArray(a)||!a.length||!a.every(x=>x&&x.n))throw 0;
+    M.art={titel:String(j.titel||"Artikelliste"),stand:String(j.stand||""),artikel:a.map(x=>({n:String(x.n),b:String(x.b||"")}))};msave();prepArt();renderM();toast(ART.length+" Artikel geladen")}
+  catch(e){toast("Datei ist keine gültige Artikelliste")}
+}));
+/* ---------- Ansichten ---------- */
+const HASH={v:"#verkehr",m:"#material"},vOf=h=>h==="#verkehr"?"v":h==="#material"?"m":"k";
 function show(v){
-  $("vK").hidden=v!=="k";$("vV").hidden=v!=="v";document.querySelector(".hr .seg").hidden=v!=="k";
+  $("vK").hidden=v!=="k";$("vV").hidden=v!=="v";$("vM").hidden=v!=="m";document.querySelector(".hr .seg").hidden=v!=="k";
   document.querySelectorAll(".tabs button").forEach(b=>b.setAttribute("aria-pressed",b.dataset.v===v));
-  history.replaceState(null,"",v==="v"?"#verkehr":location.pathname+location.search);
+  history.replaceState(null,"",HASH[v]||location.pathname+location.search);
   if(v==="k")locate();if(v==="v"){const d=V[vS];if(!d.data||Date.now()-d.time>300000)loadV();else renderV()}
+  if(v==="m")renderM();
   scrollTo(0,0);
 }
 document.querySelector(".tabs").addEventListener("click",e=>{const b=e.target.closest("button");if(b)show(b.dataset.v)});
 setApp(st.app);
-show(location.hash==="#verkehr"?"v":"k");
+show(vOf(location.hash));
 document.addEventListener("visibilitychange",()=>{if(!document.hidden&&!$("vK").hidden)locate()});
 setInterval(()=>{if(!$("vK").hidden)locate()},120000);
-addEventListener("hashchange",()=>show(location.hash==="#verkehr"?"v":"k"));
+addEventListener("hashchange",()=>show(vOf(location.hash)));
 }
 </script>
 </body>
