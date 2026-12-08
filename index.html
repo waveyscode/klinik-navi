@@ -29,14 +29,14 @@
 html,body{margin:0}
 [hidden]{display:none!important}
 body{background:var(--bg);color:var(--ink);font:16px/1.45 Barlow,system-ui,sans-serif;overflow-x:clip;-webkit-tap-highlight-color:transparent}
-.stripe{height:22px;background:repeating-linear-gradient(-45deg,var(--red) 0 16px,var(--yel) 16px 32px);border-top:6px solid var(--red)}
-header{position:relative;background:var(--card);color:var(--ink);padding:22px max(16px,4vw) 18px;display:grid;justify-items:center;text-align:center;gap:14px}
-h1{font:700 clamp(32px,7vw,46px)/1.05 "Barlow Condensed",sans-serif;letter-spacing:-.01em;margin:0}
+.stripe{height:14px;background:repeating-linear-gradient(-45deg,var(--red) 0 12px,var(--yel) 12px 24px);border-top:4px solid var(--red)}
+header{position:relative;background:var(--card);color:var(--ink);padding:calc(14px + env(safe-area-inset-top,0px)) max(16px,4vw) 14px;display:grid;justify-items:center;text-align:center;gap:10px}
+h1{font:700 36px/1.1 "Barlow Condensed",sans-serif;letter-spacing:-.01em;margin:0}
 header p{margin:2px 0 0;opacity:.8;font-size:15px}
 .hr{display:flex;justify-content:center}
-.thm{position:absolute;top:12px;right:max(12px,3vw);width:48px;height:48px;border:0;border-radius:12px;background:color-mix(in srgb,var(--ink) 8%,transparent);color:var(--ink);cursor:pointer;display:grid;place-items:center}
+.thm{position:absolute;top:calc(12px + env(safe-area-inset-top,0px));right:max(12px,3vw);width:44px;height:44px;border:0;border-radius:12px;background:color-mix(in srgb,var(--ink) 8%,transparent);color:var(--ink);cursor:pointer;display:grid;place-items:center}
 .seg{display:flex;background:color-mix(in srgb,var(--ink) 8%,transparent);border-radius:12px;padding:4px;gap:4px}
-.seg button{border:0;background:transparent;color:var(--ink);font:600 15px Barlow,sans-serif;padding:0 14px;min-height:40px;border-radius:9px;cursor:pointer}
+.seg button{border:0;background:transparent;color:var(--ink);font:600 15px Barlow,sans-serif;padding:0 14px;min-height:38px;border-radius:9px;cursor:pointer}
 .seg button[aria-pressed=true]{background:var(--red);color:#fff}
 main{padding:16px max(16px,4vw) 40px;max-width:1240px;margin:0 auto}
 .tools{display:flex;gap:8px;align-items:center;margin:0 auto 16px;max-width:720px}
@@ -55,7 +55,8 @@ main{padding:16px max(16px,4vw) 40px;max-width:1240px;margin:0 auto}
 .item{display:flex;align-items:stretch;background:var(--card);border:2px solid var(--line);border-radius:16px;overflow:hidden}
 .go{flex:1;display:flex;gap:14px;align-items:center;padding:14px 16px;color:inherit;text-decoration:none;min-height:84px}
 .go:active{background:color-mix(in srgb,var(--red) 12%,transparent)}
-.cross{flex:none;width:46px;height:46px;border-radius:12px;background:var(--red);display:grid;place-items:center}
+.cross{flex:none;width:52px;height:52px;border-radius:14px;background:color-mix(in srgb,var(--ink) 9%,transparent);color:var(--ink);display:grid;place-items:center;font:700 19px/1 "Barlow Condensed",sans-serif;letter-spacing:.02em;text-align:center;overflow:hidden}
+.cross.l5{font-size:16px}
 .nm{font:700 24px/1.1 "Barlow Condensed",sans-serif;display:block}
 .ad{color:var(--dim);font-size:15px;display:block;margin-top:2px}
 .nt{display:inline-block;margin-top:6px;font-size:13px;font-weight:600;padding:2px 8px;border-radius:6px;background:color-mix(in srgb,var(--red) 14%,transparent);color:var(--redk)}
@@ -124,10 +125,7 @@ body{padding-bottom:calc(80px + env(safe-area-inset-bottom,0px))}
 </head>
 <body>
 <header>
-  <div>
-    <h1>Klinik-Navi</h1>
-    <p>Klinik antippen, Route startet.</p>
-  </div>
+  <h1>Klinik-Navi</h1>
   <div class="hr">
   <div class="seg" role="group" aria-label="Navigations-App">
     <button id="appG" aria-pressed="true">Google Maps</button>
@@ -181,6 +179,7 @@ body{padding-bottom:calc(80px + env(safe-area-inset-bottom,0px))}
   <form id="frm" method="dialog">
     <h2 id="dlgT">Klinik bearbeiten</h2>
     <label>Name<input id="fName" required></label>
+    <label>Kürzel <small>bis 5 Zeichen, z. B. KBM</small><input id="fShort" maxlength="5" autocapitalize="characters"></label>
     <label>Adresse<input id="fAddr" placeholder="Straße Nr, PLZ Ort"></label>
     <label>Zufahrt Notaufnahme <small>Koordinaten, z. B. 53.0712, 8.8256. Wenn gesetzt, wird dorthin navigiert.</small><input id="fGeo" inputmode="decimal" placeholder="Breite, Länge"></label>
     <label>Notiz <small>z. B. Fachgebiet, Zufahrt über Hinterhof</small><input id="fNote"></label>
@@ -196,14 +195,14 @@ body{padding-bottom:calc(80px + env(safe-area-inset-bottom,0px))}
 <script>
 {
 const START=[
-  {id:"mitte",name:"Klinikum Bremen-Mitte",addr:"St.-Jürgen-Straße 1, 28205 Bremen",geo:"",note:"Prof.-Hess-Kinderklinik"},
-  {id:"ldw",name:"Klinikum Links der Weser",addr:"Senator-Weßling-Straße 1, 28277 Bremen",geo:"",note:"Herzzentrum"},
-  {id:"ost",name:"Klinikum Bremen-Ost",addr:"Züricher Straße 40, 28325 Bremen",geo:"",note:""},
-  {id:"nord",name:"Klinikum Bremen-Nord",addr:"Hammersbecker Straße 228, 28755 Bremen",geo:"",note:""},
-  {id:"rkk",name:"Rotes Kreuz Krankenhaus",addr:"St.-Pauli-Deich 24, 28199 Bremen",geo:"",note:""},
-  {id:"diako",name:"DIAKO Ev. Diakonie-Krankenhaus",addr:"Gröpelinger Heerstraße 406, 28239 Bremen",geo:"",note:""},
-  {id:"sjs",name:"St. Joseph-Stift",addr:"Schwachhauser Heerstraße 54, 28209 Bremen",geo:"",note:""},
-  {id:"roland",name:"Roland-Klinik",addr:"Niedersachsendamm 72, 28201 Bremen",geo:"",note:""}
+  {id:"mitte",short:"KBM",name:"Klinikum Bremen-Mitte",addr:"St.-Jürgen-Straße 1, 28205 Bremen",geo:"",note:"Prof.-Hess-Kinderklinik"},
+  {id:"ldw",short:"LdW",name:"Klinikum Links der Weser",addr:"Senator-Weßling-Straße 1, 28277 Bremen",geo:"",note:"Herzzentrum"},
+  {id:"ost",short:"KBO",name:"Klinikum Bremen-Ost",addr:"Züricher Straße 40, 28325 Bremen",geo:"",note:""},
+  {id:"nord",short:"KBN",name:"Klinikum Bremen-Nord",addr:"Hammersbecker Straße 228, 28755 Bremen",geo:"",note:""},
+  {id:"rkk",short:"RKK",name:"Rotes Kreuz Krankenhaus",addr:"St.-Pauli-Deich 24, 28199 Bremen",geo:"",note:""},
+  {id:"diako",short:"DIAKO",name:"DIAKO Ev. Diakonie-Krankenhaus",addr:"Gröpelinger Heerstraße 406, 28239 Bremen",geo:"",note:""},
+  {id:"sjs",short:"SJS",name:"St. Joseph-Stift",addr:"Schwachhauser Heerstraße 54, 28209 Bremen",geo:"",note:""},
+  {id:"roland",short:"ROL",name:"Roland-Klinik",addr:"Niedersachsendamm 72, 28201 Bremen",geo:"",note:""}
 ];
 const KEY="klinikNavi.v1";
 const store={get(){try{return JSON.parse(localStorage.getItem(KEY))}catch(e){return null}},set(v){try{localStorage.setItem(KEY,JSON.stringify(v))}catch(e){}}};
@@ -218,6 +217,7 @@ const save=()=>{store.set(st);$("json").value=JSON.stringify(st.list,null,1)};
 const toast=t=>{const e=$("toast");e.textContent=t;e.classList.add("show");clearTimeout(toast.t);toast.t=setTimeout(()=>e.classList.remove("show"),1800)};
 const geoOk=g=>/^\s*-?\d{1,2}(\.\d+)?\s*,\s*-?\d{1,3}(\.\d+)?\s*$/.test(g||"");
 const dest=h=>geoOk(h.geo)?h.geo.replace(/\s/g,""):h.addr||h.name;
+const sh=h=>{const v=(h.short||"").trim()||(START.find(x=>x.id===h.id)||{}).short;if(v)return v;return h.name.replace(/[^A-Za-zÄÖÜäöüß ]/g," ").split(/\s+/).filter(w=>w.length>2).map(w=>w[0].toUpperCase()).join("").slice(0,3)||"?"};
 const IOS=/iPhone|iPad|iPod/.test(navigator.userAgent)||(navigator.platform==="MacIntel"&&navigator.maxTouchPoints>1);
 const web=h=>{const d=encodeURIComponent(dest(h));return st.app==="apple"?"https://maps.apple.com/?daddr="+d+"&dirflg=d":"https://www.google.com/maps/dir/?api=1&destination="+d+"&travelmode=driving&dir_action=navigate"};
 const url=h=>{const d=encodeURIComponent(dest(h));if(!IOS)return web(h);return st.app==="apple"?"maps://?daddr="+d+"&dirflg=d":"comgooglemaps://?daddr="+d+"&directionsmode=driving"};
@@ -261,7 +261,7 @@ function render(){
   l.sort((a,b)=>(st.fav.includes(b.id)-st.fav.includes(a.id))||a.name.localeCompare(b.name,"de"));
   $("list").innerHTML=l.length?l.map(h=>{const f=st.fav.includes(h.id);return `<div class="item">
     <a class="go" href="${esc(url(h))}"${IOS?"":' target="_blank" rel="noopener"'} data-web="${esc(web(h))}" data-id="${esc(h.id)}">
-      <span class="cross">${icCross}</span>
+      <span class="cross${sh(h).length>4?" l5":""}">${esc(sh(h))}</span>
       <span><span class="nm">${esc(h.name)}</span><span class="ad">${esc(h.addr||"Keine Adresse")}</span>${h.note?`<span class="nt">${esc(h.note)}</span>`:""}${geoOk(h.geo)?`<span class="zna">Zufahrt NA hinterlegt</span>`:""}${RT[h.id]?`<span class="dist${Date.now()-rtT>600000?" old":""}">${icCar}${fmtKm(RT[h.id].km)} · ca. ${fmtMin(RT[h.id].min)}</span>`:""}</span>
     </a>
     <div class="side">${editing?`<button class="ed" data-id="${esc(h.id)}" aria-label="${esc(h.name)} bearbeiten">${icPen}</button>`:`<button class="star" data-id="${esc(h.id)}" aria-pressed="${f}" aria-label="${esc(h.name)} als Favorit">${icStar}</button>`}</div>
@@ -270,7 +270,7 @@ function render(){
 function setApp(a){st.app=a;$("appG").setAttribute("aria-pressed",a==="google");$("appA").setAttribute("aria-pressed",a==="apple");save();render()}
 function openDlg(h){
   cur=h;$("dlgT").textContent=h?"Klinik bearbeiten":"Neue Klinik";
-  $("fName").value=h?.name||"";$("fAddr").value=h?.addr||"";$("fGeo").value=h?.geo||"";$("fNote").value=h?.note||"";
+  $("fName").value=h?.name||"";$("fShort").value=h?(h.short||sh(h)):"";$("fAddr").value=h?.addr||"";$("fGeo").value=h?.geo||"";$("fNote").value=h?.note||"";
   $("fDel").hidden=!h;$("dlg").showModal();
 }
 $("list").addEventListener("click",e=>{
@@ -292,13 +292,13 @@ $("frm").addEventListener("submit",e=>{
   e.preventDefault();
   const geo=$("fGeo").value.trim();
   if(geo&&!geoOk(geo)){toast("Koordinaten so eingeben: 53.07, 8.82");return}
-  const v={name:$("fName").value.trim(),addr:$("fAddr").value.trim(),geo,note:$("fNote").value.trim()};
+  const v={short:$("fShort").value.trim(),name:$("fName").value.trim(),addr:$("fAddr").value.trim(),geo,note:$("fNote").value.trim()};
   if(!v.name)return;
   if(cur)Object.assign(cur,v);else st.list.push({id:"k"+Date.now().toString(36),...v});
   save();render();$("dlg").close();toast("Gespeichert");
 });
 $("copy").onclick=async()=>{try{await navigator.clipboard.writeText($("json").value);toast("Kopiert")}catch(e){$("json").select();toast("Text markiert, bitte manuell kopieren")}};
-$("load").onclick=()=>{try{const a=JSON.parse($("json").value);if(!Array.isArray(a)||!a.every(h=>h&&h.name))throw 0;st.list=a.map((h,i)=>({id:String(h.id||"k"+i),name:String(h.name),addr:String(h.addr||""),geo:String(h.geo||""),note:String(h.note||"")}));save();render();toast("Liste übernommen")}catch(e){toast("Text ist keine gültige Liste")}};
+$("load").onclick=()=>{try{const a=JSON.parse($("json").value);if(!Array.isArray(a)||!a.every(h=>h&&h.name))throw 0;st.list=a.map((h,i)=>({id:String(h.id||"k"+i),short:String(h.short||""),name:String(h.name),addr:String(h.addr||""),geo:String(h.geo||""),note:String(h.note||"")}));save();render();toast("Liste übernommen")}catch(e){toast("Text ist keine gültige Liste")}};
 $("reset").onclick=()=>{st.list=START.map(x=>({...x}));save();render();toast("Startliste wiederhergestellt")};
 const TK="klinikNavi.theme";
 const icMoon='<svg width="24" height="24" viewBox="0 0 24 24" aria-hidden="true"><path d="M20 14.5A8.5 8.5 0 0 1 9.5 4a8.5 8.5 0 1 0 10.5 10.5z" fill="currentColor"/></svg>';
